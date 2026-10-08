@@ -1,6 +1,5 @@
 {
-  "model": "gemini3.1Pro",
-  "status": "success",
+  "model": "Gemini 3.1 Pro",
   "stack": "react-vite",
   "featured": "AETHER"
 }

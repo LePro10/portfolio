@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { labStats, loadLab } from "./load";
 
+let base: string;
+/** Lab-Wurzel; Standbilder liegen daneben in ../public/lab-shots. */
 let root: string;
 
 function write(path: string, content: string | object) {
@@ -18,44 +20,46 @@ function collection(slug = "websites") {
 }
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "lab-"));
+  base = mkdtempSync(join(tmpdir(), "lab-"));
+  root = join(base, "lab");
+  mkdirSync(root);
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true }));
 
 describe("loadLab", () => {
-  it("loads a consistent lab and sorts successes first", () => {
+  it("loads a consistent lab, featured first, then by name", () => {
     collection();
-    write("websites/runs/zeta/run.json", { model: "Zeta", status: "success", stack: "vanilla-html" });
-    write("websites/runs/zeta/dist/index.html", "<h1>hi</h1>");
-    write("websites/runs/alpha/run.json", { model: "Alpha", status: "failed", stack: "unknown", note: "No build." });
+    for (const [slug, run] of Object.entries({
+      zeta: { model: "Zeta", stack: "vanilla-html" },
+      alpha: { model: "Alpha", stack: "react-vite" },
+      star: { model: "Star", stack: "react-vite", featured: "Star site" },
+    })) {
+      write(`websites/runs/${slug}/run.json`, run);
+      write(`websites/runs/${slug}/dist/index.html`, "<h1>hi</h1>");
+    }
+    write("../public/lab-shots/websites/zeta.jpg", "jpg");
 
     const { collections, errors } = loadLab(root);
     expect(errors).toEqual([]);
     expect(collections[0].prompt).toBe("surprise me");
-    expect(collections[0].runs.map((r) => r.slug)).toEqual(["zeta", "alpha"]);
-    expect(collections[0].runs[0]).toMatchObject({ href: "/sites/websites/zeta/", files: 1 });
-    expect(collections[0].runs[1].href).toBeNull();
-    expect(labStats(collections)).toMatchObject({ runs: 2, success: 1, failed: 1, previews: 1, successRate: 50 });
+    expect(collections[0].runs.map((r) => r.slug)).toEqual(["star", "alpha", "zeta"]);
+    expect(collections[0].runs[2]).toMatchObject({ href: "/sites/websites/zeta/", shot: "/lab-shots/websites/zeta.jpg", files: 1 });
+    expect(collections[0].runs[1].shot).toBeNull();
+    expect(labStats(collections)).toEqual({ runs: 3, models: 3, prompts: 1 });
   });
 
-  it("requires an artifact for success and forbids one for failed", () => {
+  it("requires a working site for every run", () => {
     collection();
-    write("websites/runs/a/run.json", { model: "A", status: "success", stack: "react-vite" });
-    write("websites/runs/b/run.json", { model: "B", status: "failed", stack: "react-vite" });
-    write("websites/runs/b/dist/index.html", "x");
-    const { errors } = loadLab(root);
-    expect(errors).toEqual([
-      'lab/websites/runs/a: Status "success" braucht dist/index.html',
-      'lab/websites/runs/b: Status "failed" darf kein dist/ haben — Artefakt löschen oder Status korrigieren',
-    ]);
+    write("websites/runs/a/run.json", { model: "A", stack: "react-vite" });
+    expect(loadLab(root).errors).toEqual(["lab/websites/runs/a: dist/index.html fehlt — ins Lab kommen nur Läufe mit funktionierender Seite"]);
   });
 
   it("flags stray files, bad folder names, duplicates and build leftovers", () => {
     collection();
     write("notes.txt", "x");
-    write("websites/runs/Bad_Name/run.json", { model: "A", status: "failed", stack: "unknown" });
-    write("websites/runs/a-copy/run.json", { model: "a", status: "failed", stack: "unknown" });
-    write("websites/runs/ok/run.json", { model: "OK", status: "success", stack: "react-vite" });
+    write("websites/runs/Bad_Name/run.json", { model: "A", stack: "react-vite" });
+    write("websites/runs/a-copy/run.json", { model: "a", stack: "react-vite" });
+    write("websites/runs/ok/run.json", { model: "OK", stack: "react-vite" });
     write("websites/runs/ok/dist/index.html", "x");
     write("websites/runs/ok/dist/node_modules/x.js", "x");
     write("websites/runs/ok/src/main.ts", "x");

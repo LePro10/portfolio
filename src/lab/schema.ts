@@ -5,17 +5,13 @@
  *   lab/<sammlung>/collection.json   Titel, Beschreibung, Reihenfolge
  *   lab/<sammlung>/prompt.md          der Prompt, den jedes Modell bekam
  *   lab/<sammlung>/runs/<lauf>/run.json
- *   lab/<sammlung>/runs/<lauf>/dist/  statisches Artefakt, unverändert (optional)
+ *   lab/<sammlung>/runs/<lauf>/dist/  statisches Artefakt, unverändert (Pflicht)
+ *
+ * Im Lab stehen nur Läufe, die eine funktionierende Seite geliefert haben.
  */
 
-export const RUN_STATUSES = ["success", "template", "failed", "server-only"] as const;
-export type RunStatus = (typeof RUN_STATUSES)[number];
-
-export const RUN_STACKS = ["react-vite", "next-static", "next-server", "vanilla-html", "unknown"] as const;
+export const RUN_STACKS = ["react-vite", "next-static", "vanilla-html"] as const;
 export type RunStack = (typeof RUN_STACKS)[number];
-
-/** Nur diese Status haben ein öffnenbares Artefakt. */
-export const PREVIEW_STATUSES: readonly RunStatus[] = ["success", "template"];
 
 export interface CollectionManifest {
   title: string;
@@ -27,11 +23,10 @@ export interface CollectionManifest {
 export interface RunManifest {
   /** Modellname so, wie er angezeigt wird, z. B. "GPT 5.6 Terra". */
   model: string;
-  status: RunStatus;
   stack: RunStack;
   /** Tag der Generierung, YYYY-MM-DD. Fehlt bei alten Läufen. */
   date?: string;
-  /** Kurzer Satz: Grund eines Fehlschlags oder Besonderheit. */
+  /** Kurzer Satz zu einer Besonderheit. */
   note?: string;
   /** Gesetzt = erscheint als Live-Vorschau oben im Lab. Wert ist der Seitentitel. */
   featured?: string;
@@ -72,14 +67,12 @@ export function parseCollection(raw: unknown): Check<CollectionManifest> {
 
 export function parseRun(raw: unknown): Check<RunManifest> {
   if (!isRecord(raw)) return { ok: false, errors: ["run.json muss ein Objekt sein"] };
-  const errors = unknownKeys(raw, ["model", "status", "stack", "date", "note", "featured"]);
+  const errors = unknownKeys(raw, ["model", "stack", "date", "note", "featured"]);
   nonEmptyString(raw, "model", errors);
-  if (!RUN_STATUSES.includes(raw.status as RunStatus)) errors.push(`"status" muss eines von ${RUN_STATUSES.join(", ")} sein`);
   if (!RUN_STACKS.includes(raw.stack as RunStack)) errors.push(`"stack" muss eines von ${RUN_STACKS.join(", ")} sein`);
   if (raw.date !== undefined && (typeof raw.date !== "string" || !DATE_RE.test(raw.date))) errors.push(`"date" muss YYYY-MM-DD sein`);
   nonEmptyString(raw, "note", errors, true);
   nonEmptyString(raw, "featured", errors, true);
-  if (raw.status === "failed" && raw.featured !== undefined) errors.push("ein fehlgeschlagener Lauf kann nicht featured sein");
   return errors.length ? { ok: false, errors } : { ok: true, value: raw as unknown as RunManifest };
 }
 

@@ -27,7 +27,7 @@ export default function ServicesPage() {
 
       <section className="pf-page__block pf-packages" aria-label="Packages">
         {packages.map((p, i) => (
-          <article key={p.title} className="pf-package pf-card" data-reveal="" style={{ '--d': `${i * 0.08}s` } as React.CSSProperties}>
+          <article key={p.title} id={p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')} className="pf-package pf-card" data-reveal="" style={{ '--d': `${i * 0.08}s` } as React.CSSProperties}>
             <Light palette={PACKAGE_LIGHT[i % PACKAGE_LIGHT.length]} seed={i + 2} intensity={0.7} className="pf-package__light" />
             <span className="pf-spot" data-spot="" aria-hidden="true" />
             <span className="pf-package__nr">{String(i + 1).padStart(2, '0')}</span>
@@ -42,7 +42,7 @@ export default function ServicesPage() {
         <Spotlight selector=".pf-package" />
       </section>
 
-      <section className="pf-page__block">
+      <section id="process" className="pf-page__block">
         <span className="index">Process</span>
         <h2 className="pf-page__h2">How I work.</h2>
         <ol className="pf-steps" data-reveal="">
@@ -52,7 +52,7 @@ export default function ServicesPage() {
         </ol>
       </section>
 
-      <section className="pf-page__block">
+      <section id="faq" className="pf-page__block">
         <span className="index">Questions</span>
         <h2 className="pf-page__h2">Honest answers.</h2>
         <div className="pf-faq" data-reveal="">

@@ -1,5 +1,4 @@
 {
-  "model": "gemini-3.5-flash(high)",
-  "status": "success",
+  "model": "Gemini 3.5 Flash (high)",
   "stack": "vanilla-html"
 }

@@ -3,7 +3,7 @@
  *
  *   pnpm lab:check                         Lab gegen src/lab/schema.ts prüfen
  *   pnpm lab:build                         Artefakte nach public/sites/ kopieren und Pfade umschreiben
- *   pnpm lab:add <sammlung> --model "…" --status success --stack react-vite --from <ordner>
+ *   pnpm lab:add <sammlung> --model "…" --stack react-vite --from <ordner>
  *
  * Details und Beispiele: lab/README.md
  */
@@ -13,7 +13,7 @@ import { extname, join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { labRoot, loadLab, type LabRun } from "../src/lab/load.ts";
 import { REWRITE_EXTENSIONS, rewriteFile } from "../src/lab/rewrite.ts";
-import { PREVIEW_STATUSES, RUN_STACKS, RUN_STATUSES, parseRun, slugify, type RunManifest } from "../src/lab/schema.ts";
+import { RUN_STACKS, parseRun, slugify, type RunManifest } from "../src/lab/schema.ts";
 
 const ROOT = process.cwd();
 const SITES = join(ROOT, "public", "sites");
@@ -34,7 +34,10 @@ function check(): ReturnType<typeof loadLab> {
     process.exit(1);
   }
   const runs = result.collections.flatMap((c) => c.runs);
-  console.log(`✓ Lab ok — ${result.collections.length} Sammlungen, ${runs.length} Läufe, ${runs.filter((r) => r.href).length} mit Vorschau`);
+  console.log(`✓ Lab ok — ${result.collections.length} Sammlungen, ${runs.length} Läufe`);
+  const missing = runs.filter((r) => !r.shot);
+  // Kein Fehler: ohne Standbild zeigt die Seite eine Namenskarte. Aufnehmen mit pnpm lab:shots.
+  if (missing.length) console.log(`  ${missing.length} ohne Standbild (pnpm lab:shots): ${missing.map((r) => `${r.collection}/${r.slug}`).join(", ")}`);
   return result;
 }
 
@@ -64,7 +67,7 @@ function publish(run: LabRun, source: string, target: string) {
     if (!REWRITE_EXTENSIONS.has(ext)) continue;
     const full = join(target, file);
     const before = readFileSync(full, "utf8");
-    const after = rewriteFile(before, ext, run.href!, known);
+    const after = rewriteFile(before, ext, run.href, known);
     if (after !== before) writeFileSync(full, after);
   }
 }
@@ -76,7 +79,6 @@ function build() {
   let built = 0;
 
   for (const run of collections.flatMap((c) => c.runs)) {
-    if (!run.href) continue;
     const key = `${run.collection}/${run.slug}`;
     wanted.add(key);
     const source = join(labRoot(), run.collection, "runs", run.slug, "dist");
@@ -121,7 +123,6 @@ function add(argv: string[]) {
     allowPositionals: true,
     options: {
       model: { type: "string" },
-      status: { type: "string" },
       stack: { type: "string" },
       from: { type: "string" },
       date: { type: "string" },
@@ -132,28 +133,24 @@ function add(argv: string[]) {
     },
   });
   const collection = positionals[0];
-  if (!collection) fail(`Sammlung fehlt. Beispiel: pnpm lab:add websites --model "GPT 5.7" --status success --stack react-vite --from ../gpt57/dist`);
+  if (!collection) fail(`Sammlung fehlt. Beispiel: pnpm lab:add websites --model "GPT 5.7" --stack react-vite --from ../gpt57/dist`);
   const collectionDir = join(labRoot(), collection);
   if (!existsSync(join(collectionDir, "collection.json"))) {
     const known = readdirSync(labRoot(), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
     fail(`Sammlung "${collection}" gibt es nicht. Vorhanden: ${known.join(", ")}`);
   }
   if (!values.model) fail("--model fehlt");
+  if (!values.from) fail("--from fehlt: ins Lab kommen nur Läufe mit funktionierender Seite (Ordner mit index.html)");
 
   const manifest: RunManifest = {
     model: values.model,
-    status: (values.status ?? "success") as RunManifest["status"],
-    stack: (values.stack ?? "unknown") as RunManifest["stack"],
+    stack: values.stack as RunManifest["stack"],
     date: values.date ?? new Date().toISOString().slice(0, 10),
     ...(values.note ? { note: values.note } : {}),
     ...(values.featured ? { featured: values.featured } : {}),
   };
   const parsed = parseRun(manifest);
-  if (!parsed.ok) fail(`${parsed.errors.join("; ")}\n  status: ${RUN_STATUSES.join(" | ")}\n  stack:  ${RUN_STACKS.join(" | ")}`);
-
-  const previewable = PREVIEW_STATUSES.includes(manifest.status);
-  if (previewable && !values.from) fail(`Status "${manifest.status}" braucht --from <ordner mit index.html>`);
-  if (!previewable && values.from) fail(`Status "${manifest.status}" hat kein Artefakt — --from weglassen`);
+  if (!parsed.ok) fail(`${parsed.errors.join("; ")}\n  stack: ${RUN_STACKS.join(" | ")}`);
 
   const slug = values.slug ?? slugify(values.model);
   const runDir = join(collectionDir, "runs", slug);
@@ -164,8 +161,8 @@ function add(argv: string[]) {
 
   mkdirSync(runDir, { recursive: true });
   writeFileSync(join(runDir, "run.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-  if (values.from) cpSync(findDist(values.from), join(runDir, "dist"), { recursive: true });
-  console.log(`✓ lab/${collection}/runs/${slug} angelegt`);
+  cpSync(findDist(values.from), join(runDir, "dist"), { recursive: true });
+  console.log(`✓ lab/${collection}/runs/${slug} angelegt — Standbild danach mit pnpm lab:shots`);
   check();
 }
 

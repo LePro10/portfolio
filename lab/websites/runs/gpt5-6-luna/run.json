@@ -1,5 +1,4 @@
 {
-  "model": "gpt5.6_luna",
-  "status": "success",
+  "model": "GPT 5.6 Luna",
   "stack": "vanilla-html"
 }

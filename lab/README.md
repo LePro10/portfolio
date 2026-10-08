@@ -1,7 +1,9 @@
 # AI Lab
 
 Jeder Ordner hier ist eine **Sammlung**: ein Prompt, viele Modelle. Jeder
-Unterordner in `runs/` ist ein **Lauf**: ein Modell, ein Ergebnis. Die Regeln
+Unterordner in `runs/` ist ein **Lauf**: ein Modell, eine funktionierende Seite.
+Ins Lab kommt nur, was als Website läuft — keine Fehlschläge, keine Standard-Templates,
+nichts, das nur mit Server läuft. Die Regeln
 stehen als Code in `src/lab/schema.ts` und werden bei jedem Build geprüft —
 ein Lab, das nicht passt, geht nicht live.
 
@@ -13,7 +15,7 @@ lab/
     runs/
       <lauf>/                 kleingeschrieben-mit-bindestrich, z. B. gpt-5-7
         run.json              siehe unten
-        dist/                 statischer Build, nur bei success/template
+        dist/                 statischer Build (Pflicht)
 ```
 
 ## Einen neuen Lauf hinzufügen
@@ -24,14 +26,17 @@ lab/
 2. Anlegen:
 
    ```bash
-   pnpm lab:add websites --model "GPT 5.7" --status success --stack react-vite --from ../gpt57-site/dist
-   pnpm lab:add websites --model "Tiny 3B" --status failed --stack unknown --note "Stopped after the plan."
+   pnpm lab:add websites --model "GPT 5.7" --stack react-vite --from ../gpt57-site/dist
    ```
 
    Das legt `runs/<lauf>/run.json` an, kopiert den Build nach `dist/` und prüft
    danach das ganze Lab.
-3. `pnpm dev` → `/lab` ansehen und den Lauf öffnen.
-4. Committen: `git add lab/websites/runs/gpt-5-7 && git commit -m "lab: GPT 5.7 (websites)"`.
+3. Standbild aufnehmen: `pnpm lab:build && pnpm lab:shots` (legt
+   `public/lab-shots/<sammlung>/<lauf>.jpg` an; braucht ein Playwright-Chromium).
+   Das Bild ansehen: zeigt es eine Starter-Seite, eine Fehlermeldung oder nichts,
+   gehört der Lauf nicht ins Lab.
+4. `pnpm dev` → `/lab` ansehen und den Lauf öffnen.
+5. Committen: `git add lab/websites/runs/gpt-5-7 public/lab-shots && git commit -m "lab: GPT 5.7 (websites)"`.
 
 Von Hand anlegen geht genauso; `pnpm lab:check` sagt, was fehlt.
 
@@ -40,18 +45,16 @@ Von Hand anlegen geht genauso; `pnpm lab:check` sagt, was fehlt.
 | Feld       | Pflicht | Werte |
 |------------|---------|-------|
 | `model`    | ja      | Anzeigename, z. B. `"GPT 5.7"` |
-| `status`   | ja      | `success` · `template` (Standard-Template statt Seite) · `server-only` (läuft nur mit Server) · `failed` |
-| `stack`    | ja      | `react-vite` · `next-static` · `next-server` · `vanilla-html` · `unknown` |
+| `stack`    | ja      | `react-vite` · `next-static` · `vanilla-html` |
 | `date`     | nein    | `YYYY-MM-DD`, Tag der Generierung |
-| `note`     | nein    | ein Satz: Grund des Fehlschlags oder Besonderheit (öffentlich sichtbar) |
+| `note`     | nein    | ein Satz zu einer Besonderheit (öffentlich sichtbar) |
 | `featured` | nein    | Seitentitel → erscheint als Live-Vorschau oben im Lab |
 
 Andere Felder sind nicht erlaubt — so wächst das Format nicht still auseinander.
 
 ## Regeln, die der Check erzwingt
 
-- `success` und `template` brauchen `dist/index.html`; `failed` und
-  `server-only` haben **kein** `dist/`.
+- Jeder Lauf braucht `dist/index.html`. Ein `status`-Feld gibt es nicht mehr.
 - Im Lauf-Ordner liegen nur `run.json` und `dist/` — kein Quellcode, kein
   `node_modules`, keine Notizen. In `dist/` sind `node_modules`, `.git`, `.next`
   und `.env` verboten.

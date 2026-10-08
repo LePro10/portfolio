@@ -1,7 +1,7 @@
 # Portfolio — neuralhub.dev
 
 Leandro Probsts Portfolio: Partikel-Startseite (Three.js), Services und ein
-öffentliches AI Lab mit jedem Modelllauf, Fehlschläge eingeschlossen.
+öffentliches AI Lab: dieselben Prompts, jede funktionierende Seite, die ein Modell daraus gebaut hat.
 
 Next.js 16 als **statischer Export**, ausgeliefert von Caddy in einem eigenen
 LXC. Das private Dashboard ist ein anderes Repo auf einem anderen Host.

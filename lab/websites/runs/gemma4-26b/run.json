@@ -1,5 +1,4 @@
 {
-  "model": "gemma4-26B",
-  "status": "success",
+  "model": "Gemma 4 26B",
   "stack": "next-static"
 }

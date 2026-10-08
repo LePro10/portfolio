@@ -1,95 +1,205 @@
-/* motion-work — Bewegung der Work-Liste (components/home/WorkList.tsx, ProjectDialog.tsx).
-   Lädt nach globals.css und pages.css und darf deren Work-Regeln verfeinern.
-   Grundsatz: Farbe nur als Licht, jede Zeile in ihrem eigenen --hue. Ohne .pf-motion
-   steht alles sichtbar da; die Orientierung (Linie, aktuelle Zeile) bleibt auch dann. */
+/* motion-work — Selected Work als Zylinder (components/work/WorkOrbit.tsx) und die
+   Projekt-Illustrationen (ProjectArt.tsx). Die Drehung schreibt JS direkt als transform;
+   hier stehen Aufbau, Licht und die kleinen Schleifen in den Bildern. Ohne .pf-motion wird
+   aus dem Ring eine ruhige Liste mit Bild über jedem Projekt. */
 
-/* ─── Lichtlinie links: füllt sich mit dem Scrollen (--fill 0…1), Farbe der Zeile an der
-   Lesezeile (--rail-hue). Beides setzt WorkList per Scroll-Messung. */
-.pf-list__rail {
-  position: absolute; z-index: 0; top: 0; bottom: 0; left: -26px; width: 1px; pointer-events: none;
-  background: linear-gradient(transparent, rgb(255 255 255 / .08) 6%, rgb(255 255 255 / .08) 94%, transparent);
+/* ─── Bühne ────────────────────────────────────────────────────────────── */
+.pf-orbit {
+  --cw: min(600px, 44vw, 64svh);
+  position: relative; height: calc(var(--n) * 100svh);
+  /* Volle Fensterbreite: Prozent-Margins beziehen sich auf eine andere Breite als das Padding der Sektion. */
+  margin-inline: calc(50% - 50vw);
 }
-.pf-list__rail i {
-  position: absolute; inset: 0; display: block; transform-origin: top; scale: 1 var(--fill, 0);
-  background-color: rgb(var(--rail-hue, var(--pf-t-ice)) / .85);
-  box-shadow: 0 0 10px rgb(var(--rail-hue, var(--pf-t-ice)) / .55);
-  -webkit-mask-image: linear-gradient(transparent, #000 18%); mask-image: linear-gradient(transparent, #000 18%);
-  transition: background-color .6s ease, box-shadow .6s ease;
+.pf-orbit__anchor { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
+.pf-orbit__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; }
+/* Licht in der Farbe des vorderen Projekts; background-color lässt sich überblenden, --hue nicht. */
+.pf-orbit__stage::before {
+  content: ''; position: absolute; left: 50%; top: 40%; z-index: -1; width: 70vw; height: 60vh; translate: -50% -50%;
+  border-radius: 50%; filter: blur(90px); opacity: .5;
+  background-color: rgb(var(--hue) / .32); transition: background-color 1s var(--pf-ease-out);
 }
-/* Der Kopf der Linie: ein kleiner Lichtpunkt genau auf Höhe der Lesezeile. */
-.pf-list__rail::after {
-  content: ''; position: absolute; left: -3px; top: calc(var(--fill, 0) * 100%); width: 7px; height: 7px; margin-top: -3.5px;
-  border-radius: 50%; background: #fff; opacity: 0;
-  box-shadow: 0 0 0 3px rgb(var(--rail-hue, var(--pf-t-ice)) / .18), 0 0 14px 2px rgb(var(--rail-hue, var(--pf-t-ice)) / .8);
-  transition: opacity .4s ease, box-shadow .6s ease;
-}
-.pf-list:has(> .pf-row[data-current]) .pf-list__rail::after { opacity: 1; }
-
-/* Die Zeile an der Lesezeile: ihre Nummer leuchtet in ihrem Licht. */
-.pf-row[data-current] .pf-row__index { color: rgb(var(--hue)); text-shadow: 0 0 12px rgb(var(--hue) / .7); }
-
-/* ─── Hover: der Name gleitet und nimmt einen Hauch seines Lichts an. */
-.pf-row__name { transition: translate .6s var(--pf-ease-out), color .4s ease, text-shadow .4s ease; }
-.pf-row.is-active .pf-row__name {
-  translate: 8px 0;
-  color: color-mix(in oklab, rgb(var(--hue)) 22%, #fff);
-  text-shadow: 0 0 22px rgb(var(--hue) / .35);
-}
-.pf-row__summary { transition: translate .7s var(--pf-ease-out) .03s, color .3s; }
-.pf-row.is-active .pf-row__summary { translate: 4px 0; }
-.pf-row.is-active .pf-row__plus { color: rgb(var(--hue)); }
-
-/* ─── Touch: keine Vorschau, dafür ein weiches Licht auf der Zeile, die gerade gelesen wird. */
-@media not ((hover: hover) and (pointer: fine)) {
-  .pf-row::before {
-    content: ''; position: absolute; inset: 0 -10px; z-index: 0; border-radius: 16px; pointer-events: none; opacity: 0;
-    background:
-      radial-gradient(70% 110% at 0% 40%, rgb(var(--hue) / .11), transparent 72%),
-      linear-gradient(90deg, rgb(var(--hue) / .7), rgb(var(--hue) / 0)) left center / 2px 56% no-repeat;
-    transition: opacity .7s ease;
-  }
-  .pf-row { position: relative; }
-  .pf-row[data-current]::before { opacity: 1; }
-  .pf-row__name, .pf-row__plus { transition: color .5s ease, rotate .3s; }
-  .pf-row[data-current] .pf-row__name { color: color-mix(in oklab, rgb(var(--hue)) 18%, #fff); }
-  .pf-row[data-current] .pf-row__plus { color: rgb(var(--hue)); }
-  /* Die Linie würde auf dem Handy am Rand kleben; das Zeilenlicht übernimmt die Orientierung. */
-  .pf-list__rail { display: none; }
-}
-@media (max-width: 900px) and (hover: hover) and (pointer: fine) {
-  .pf-list__rail { left: -14px; }
+/* Boden: eine feine Linie, auf der die Spiegelungen auslaufen. */
+.pf-orbit__stage::after {
+  content: ''; position: absolute; left: 10%; right: 10%; top: calc(46% + var(--cw) * .3125 + 14px); height: 1px; z-index: -1;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .12) 30%, rgb(255 255 255 / .12) 70%, transparent);
 }
 
-/* ─── Dialog: oben ein weiches Licht in der Farbe des Projekts, Inhalt steigt gestaffelt auf. */
-.pf-dialog {
-  background:
-    radial-gradient(90% 34% at 50% 0%, rgb(var(--hue, var(--pf-c-indigo)) / .26), transparent 72%),
-    radial-gradient(60% 30% at 100% 0%, rgb(var(--pf-c-indigo) / .1), transparent 70%),
-    rgb(14 16 20 / .9);
+/* Riesiger Projektname als Kontur hinter dem Ring, läuft mit der Drehung (--x aus WorkOrbit). */
+.pf-orbit__word {
+  --ww: 76vw;
+  position: absolute; left: 0; top: 40%; z-index: -1; display: flex; white-space: nowrap; pointer-events: none;
+  translate: calc(50vw - var(--ww) / 2 - var(--x, 0) * var(--ww)) -50%;
 }
-.pf-dialog__panel::before {
-  content: ''; position: absolute; top: 0; left: 12%; right: 12%; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgb(var(--hue, var(--pf-t-ice)) / .75), transparent);
+.pf-orbit__word span {
+  flex: none; width: var(--ww); text-align: center;
+  font-size: clamp(80px, 13vw, 220px); font-weight: 500; letter-spacing: -.05em; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / .075);
 }
-.pf-dialog__cover { --i: 0; }
-.pf-dialog__body > :nth-child(1) { --i: 1; }
-.pf-dialog__body > :nth-child(2) { --i: 2; }
-.pf-dialog__body > :nth-child(3) { --i: 3; }
-.pf-dialog__body > :nth-child(4) { --i: 4; }
-.pf-dialog__body > :nth-child(5) { --i: 5; }
-.pf-motion .pf-dialog[open] :is(.pf-dialog__cover, .pf-dialog__body > *) {
-  animation: pf-dialog-rise .9s var(--pf-ease-out) both;
-  animation-delay: calc(.16s + var(--i, 0) * 60ms);
-}
-@keyframes pf-dialog-rise { from { opacity: 0; translate: 0 18px; filter: blur(6px); } }
 
-/* Schliessen: das Panel beschleunigt sanft hinaus, der Inhalt blendet zuerst ab. */
-.pf-dialog[data-closing] { animation: pf-panel-out .36s cubic-bezier(.55, 0, .8, .25) forwards; }
-.pf-dialog[data-closing]::backdrop { animation: pf-fade .36s ease-in reverse forwards; }
-.pf-dialog__panel { transition: opacity .22s ease; }
-.pf-dialog[data-closing] .pf-dialog__panel { opacity: 0; }
-
-@media (prefers-reduced-motion: reduce) {
-  .pf-list__rail i, .pf-list__rail::after, .pf-row::before, .pf-row__name, .pf-row__summary { transition: none !important; }
-  .pf-dialog[data-closing], .pf-dialog[data-closing]::backdrop { animation-duration: .01s; }
+/* ─── Ring ─────────────────────────────────────────────────────────────── */
+.pf-orbit__scene {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  perspective: 1700px; perspective-origin: 50% 36%;
 }
+.pf-orbit__ring {
+  position: relative; top: -4svh; width: var(--cw); aspect-ratio: 16 / 10;
+  transform-style: preserve-3d; will-change: transform;
+  transform: translateZ(calc(var(--r, 500px) * -1));
+}
+.pf-orbit__card {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 18px; cursor: pointer;
+  transform: rotateY(var(--a)) translateZ(var(--r, 500px));
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border: 1px solid rgb(255 255 255 / .1);
+  box-shadow: 0 30px 80px -40px rgb(0 0 0 / .9);
+  -webkit-box-reflect: below 14px linear-gradient(transparent 72%, rgb(255 255 255 / .16));
+  transition: box-shadow .8s var(--pf-ease-out), border-color .8s;
+}
+.pf-orbit__card[data-front] {
+  cursor: default; border-color: rgb(var(--hue) / .35);
+  box-shadow: 0 0 0 1px rgb(var(--hue) / .12), 0 40px 120px -40px rgb(var(--hue) / .55);
+}
+/* Seitliche Karten treten ins Dunkel zurück (--d: 0 vorne … 1 hinten). */
+.pf-orbit__shade { position: absolute; inset: 0; pointer-events: none; background: #07080a; opacity: calc(var(--d, 1) * 1.15 - .1); }
+/* Glanz, der über die vordere Karte zieht, sobald sie einrastet. */
+.pf-orbit__card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .12) 50%, transparent 65%) -120% 0 / 220% 100% no-repeat;
+}
+.pf-orbit__card[data-front]::after { animation: pf-orbit-sheen 1.4s var(--pf-ease-out) .15s both; }
+@keyframes pf-orbit-sheen { 0% { opacity: 1; background-position: 120% 0; } 100% { opacity: 1; background-position: -120% 0; } }
+
+/* ─── Text der vorderen Karte ──────────────────────────────────────────── */
+.pf-orbit__list {
+  position: absolute; left: var(--pf-inset); right: var(--pf-inset); bottom: 6svh; z-index: 2;
+  display: grid; margin: 0; padding: 0; list-style: none;
+}
+.pf-orbit__item {
+  grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, .95fr); gap: 12px 48px; align-items: end;
+  visibility: hidden; transition: visibility 0s .5s;
+}
+.pf-orbit__item[data-active] { visibility: visible; transition: none; }
+.pf-orbit__item > * { opacity: 0; translate: 0 18px; filter: blur(6px); transition: opacity .45s, translate .5s var(--pf-ease), filter .45s; }
+.pf-orbit__item[data-active] > * { opacity: 1; translate: 0 0; filter: none; transition: opacity .8s var(--pf-ease-out), translate 1s var(--pf-ease-out), filter .8s var(--pf-ease-out); }
+.pf-orbit__item[data-active] > :nth-child(3) { transition-delay: .08s; }
+.pf-orbit__item[data-active] > :nth-child(4) { transition-delay: .14s; }
+.pf-orbit__item[data-active] > :nth-child(5) { transition-delay: .2s; }
+.pf-orbit__head { grid-row: span 2; }
+.pf-orbit__nr { display: block; margin-bottom: 12px; font: 11px var(--font-mono), monospace; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--hue)); }
+.pf-orbit__item h3 { margin: 0; font-size: clamp(34px, 3.8vw, 58px); font-weight: 400; line-height: 1; letter-spacing: -.04em; color: var(--pf-bright); }
+.pf-orbit__summary { margin: 0; font-size: 17px; line-height: 1.5; color: var(--pf-bright); }
+.pf-orbit__details { grid-column: 2; margin: 0; font-size: 15px; line-height: 1.6; color: var(--pf-dim); }
+.pf-orbit__meta { grid-column: 3; grid-row: 1 / span 2; display: grid; gap: 18px; justify-items: start; align-self: end; }
+.pf-orbit__meta ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pf-orbit__meta li { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--pf-line); background: rgb(255 255 255 / .03); font-size: 13px; color: var(--pf-fg); }
+.pf-orbit__meta li:first-child { border-color: rgb(var(--hue) / .35); color: rgb(var(--hue)); }
+.pf-orbit__link {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--pf-bright); text-decoration: none;
+  padding: 4px 0; background: linear-gradient(rgb(var(--hue)), rgb(var(--hue))) 0 100% / 0 1px no-repeat; transition: background-size .45s var(--pf-ease);
+}
+.pf-orbit__link:hover { background-size: 100% 1px; }
+.pf-orbit__link span { color: rgb(var(--hue)); transition: translate .4s var(--pf-ease-out); }
+.pf-orbit__link:hover span { translate: 2px -2px; }
+.pf-orbit__private { font-size: 14px; color: var(--pf-dim); }
+.pf-only-static { display: none; }
+
+/* ─── Zähler und Sprungmarken rechts ──────────────────────────────────── */
+.pf-orbit__nav {
+  position: absolute; right: var(--pf-inset); top: 50%; translate: 0 -50%; z-index: 2;
+  display: grid; justify-items: end; gap: 18px;
+}
+.pf-orbit__count { font: 12px var(--font-mono), monospace; letter-spacing: .1em; color: var(--pf-dim); }
+.pf-orbit__count b { font-weight: 500; color: var(--pf-bright); }
+.pf-orbit__ticks { display: grid; gap: 2px; }
+.pf-orbit__ticks button { display: grid; justify-items: end; width: 36px; height: 18px; place-content: center end; padding: 0; border: 0; background: none; cursor: pointer; }
+.pf-orbit__ticks i { display: block; width: 14px; height: 2px; border-radius: 1px; background: rgb(255 255 255 / .2); transition: width .5s var(--pf-ease-out), background-color .5s; }
+.pf-orbit__ticks button:hover i { width: 22px; background: rgb(255 255 255 / .5); }
+.pf-orbit__ticks button[aria-current] i { width: 30px; background: rgb(var(--hue)); box-shadow: 0 0 10px rgb(var(--hue) / .7); }
+
+@media (max-width: 1100px) {
+  .pf-orbit__item { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  .pf-orbit__details { display: none; }
+  .pf-orbit__meta { grid-column: 2; grid-row: 2; grid-auto-flow: column; align-items: center; justify-content: start; }
+}
+@media (max-width: 700px) {
+  .pf-orbit { --cw: 80vw; }
+  .pf-orbit__ring { top: -15svh; }
+  .pf-orbit__stage::after { top: calc(35% + var(--cw) * .3125 + 14px); }
+  .pf-orbit__word { top: 22%; }
+  .pf-orbit__list { bottom: 4svh; }
+  .pf-orbit__item { grid-template-columns: 1fr; gap: 10px; }
+  .pf-orbit__head { grid-row: auto; }
+  .pf-orbit__item h3 { font-size: 34px; }
+  .pf-orbit__summary { font-size: 15.5px; }
+  .pf-orbit__meta { grid-column: 1; grid-row: auto; grid-auto-flow: row; gap: 12px; }
+  .pf-orbit__meta li:nth-child(n + 3) { display: none; }
+  .pf-orbit__nav { top: auto; bottom: auto; top: 13svh; translate: none; }
+  .pf-orbit__ticks { grid-auto-flow: column; }
+  .pf-orbit__ticks button { width: 22px; justify-items: center; }
+  .pf-orbit__ticks i { width: 12px; }
+  .pf-orbit__ticks button[aria-current] i { width: 18px; }
+}
+
+/* ─── Ohne Bewegung: Liste mit Bildern ────────────────────────────────── */
+html:not(.pf-motion) .pf-orbit { height: auto; margin-inline: 0; }
+html:not(.pf-motion) .pf-orbit__stage { position: static; height: auto; overflow: visible; }
+html:not(.pf-motion) .pf-orbit__stage::before, html:not(.pf-motion) .pf-orbit__stage::after,
+html:not(.pf-motion) .pf-orbit__word, html:not(.pf-motion) .pf-orbit__scene, html:not(.pf-motion) .pf-orbit__nav { display: none; }
+html:not(.pf-motion) .pf-orbit__list { position: static; gap: 72px; }
+html:not(.pf-motion) .pf-orbit__item { grid-area: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; visibility: visible; }
+html:not(.pf-motion) .pf-orbit__item > * { grid-column: auto; grid-row: auto; }
+html:not(.pf-motion) .pf-orbit__item .pf-orbit__head { grid-row: span 3; }
+html:not(.pf-motion) .pf-orbit__details { display: block; }
+html:not(.pf-motion) .pf-orbit__meta { grid-column: 2; grid-auto-flow: row; }
+html:not(.pf-motion) .pf-orbit__item > * { opacity: 1; translate: none; filter: none; }
+html:not(.pf-motion) .pf-orbit__item > .pf-only-static { display: block; grid-column: 1 / -1; max-width: 760px; overflow: hidden; border-radius: 18px; border: 1px solid rgb(255 255 255 / .1); }
+@media (max-width: 700px) {
+  html:not(.pf-motion) .pf-orbit__item { grid-template-columns: 1fr; }
+  html:not(.pf-motion) .pf-orbit__item .pf-orbit__head { grid-row: auto; }
+  html:not(.pf-motion) .pf-orbit__meta { grid-column: 1; }
+}
+
+/* ─── Projekt-Illustrationen ───────────────────────────────────────────── */
+.pa {
+  display: block; width: 100%; height: 100%;
+  background: radial-gradient(90% 90% at 72% 0%, rgb(var(--hue) / .24), rgb(var(--hue) / .04) 55%, transparent 75%), #0b0c0f;
+}
+.pa-bar { fill: #fff; fill-opacity: .035; }
+.pa-dot { fill: #fff; fill-opacity: .14; }
+.pa-mono { font-family: var(--font-mono), monospace; }
+.pa-sans { font-family: var(--font-sans), sans-serif; }
+.pa-dim { fill: var(--pf-dim); }
+.pa-bright { fill: var(--pf-bright); }
+.pa-dim-fill { fill: var(--pf-faint); }
+.pa-hue-fill { fill: rgb(var(--hue)); }
+.pa-hue-stroke { stroke: rgb(var(--hue)); }
+.pa-hue-text { fill: rgb(var(--hue)); }
+.pa-warn-fill { fill: rgb(var(--pf-t-ember)); }
+.pa-ring, .pa-progress, .pa-ping, .pa-mark, .pa-orb { transform-box: fill-box; transform-origin: center; }
+.pa-progress { transform-origin: left center; }
+.pa-rail { stroke-dasharray: 4 5; }
+.pa-flow { stroke-dasharray: 3 7; }
+.pa-scan { fill: rgb(var(--pf-t-ember)); fill-opacity: .7; opacity: 0; }
+
+/* Bewegung nur, solange die Karte vorne steht. */
+.pf-motion [data-front] .pa-ring { animation: pa-pulse 3.2s ease-in-out infinite; }
+.pf-motion [data-front] .pa-ring--2 { animation-delay: -1.6s; }
+.pf-motion [data-front] .pa-progress { animation: pa-fill 3.6s var(--pf-ease) infinite; }
+.pf-motion [data-front] .pa-caret { animation: pa-blink 1.1s steps(1) infinite; }
+.pf-motion [data-front] .pa-blink { animation: pa-blink 2.4s ease-in-out infinite; }
+.pf-motion [data-front] .pa-out { animation: pa-type 5s var(--pf-ease-out) infinite; animation-delay: calc(var(--l) * .32s); }
+.pf-motion [data-front] .pa-rail { animation: pa-dash 1.6s linear infinite; }
+.pf-motion [data-front] .pa-flow { animation: pa-dash 1.1s linear infinite; }
+.pf-motion [data-front] .pa-ping { animation: pa-ping 2.4s var(--pf-ease-out) infinite; }
+.pf-motion [data-front] .pa-scan { animation: pa-scan 3.4s var(--pf-ease) infinite; }
+.pf-motion [data-front] .pa-mark { animation: pa-pop .6s var(--pf-ease-out) both; }
+.pf-motion [data-front] .pa-mark:nth-of-type(2) { animation-delay: .5s; }
+.pf-motion [data-front] .pa-mark:nth-of-type(3) { animation-delay: 1s; }
+@keyframes pa-pulse { 50% { scale: 1.08; opacity: .55; } }
+@keyframes pa-fill { 0% { scale: 0 1; } 70%, 100% { scale: 1 1; } }
+@keyframes pa-blink { 50% { opacity: 0; } }
+@keyframes pa-type { 0% { opacity: 0; } 8%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pa-dash { to { stroke-dashoffset: -18; } }
+@keyframes pa-ping { 0% { scale: .4; opacity: 1; } 100% { scale: 1.8; opacity: 0; } }
+@keyframes pa-scan { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; translate: 0 298px; } }
+@keyframes pa-pop { 0% { scale: 0; } 70% { scale: 1.2; } 100% { scale: 1; } }

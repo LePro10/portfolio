@@ -1,5 +1,4 @@
 {
-  "model": "stepfun",
-  "status": "success",
+  "model": "StepFun",
   "stack": "next-static"
 }

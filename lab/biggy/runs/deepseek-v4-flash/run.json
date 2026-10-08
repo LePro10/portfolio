@@ -1,5 +1,4 @@
 {
-  "model": "deepseek-v4-flash",
-  "status": "success",
+  "model": "DeepSeek V4 Flash",
   "stack": "react-vite"
 }

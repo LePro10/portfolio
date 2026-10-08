@@ -1,6 +1,0 @@
-{
-  "model": "northminicode",
-  "status": "failed",
-  "stack": "react-vite",
-  "note": "No usable static build."
-}

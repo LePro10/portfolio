@@ -1,5 +1,4 @@
 {
-  "model": "minimax-2.5",
-  "status": "success",
+  "model": "MiniMax 2.5",
   "stack": "react-vite"
 }

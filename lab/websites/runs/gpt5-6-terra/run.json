@@ -1,6 +1,5 @@
 {
-  "model": "gpt5.6_terra",
-  "status": "success",
+  "model": "GPT 5.6 Terra",
   "stack": "vanilla-html",
   "featured": "AETHER Studio"
 }

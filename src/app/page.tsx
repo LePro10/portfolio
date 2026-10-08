@@ -1,30 +1,34 @@
 import Link from 'next/link';
 import { RainbowButton } from '@/components/buttons/RainbowButton';
 import { ShinyButton } from '@/components/buttons/ShinyButton';
+import { ApproachFlow } from '@/components/approach/ApproachFlow';
 import { HomeScene } from '@/components/home/HomeScene';
 import { ProximityText } from '@/components/home/ProximityText';
 import { ToolDock } from '@/components/home/ToolDock';
-import { WorkList } from '@/components/home/WorkList';
-import { RunField, type FieldGroup } from '@/components/lab/RunField';
+import { LabTunnel, type TunnelRun } from '@/components/lab/LabTunnel';
 import { CopyEmail, HorizonGlow, Magnetic } from '@/components/sections/ContactMotion';
 import { Light } from '@/components/light/Light';
-import { profile, projects, stack, type Hue } from '@/content/profile';
-import { labStats, loadLab } from '@/lab/load';
-
-/** Jede Stack-Spalte trägt eine Lichtfarbe, in derselben Familie wie die Projekte. */
-const STACK_HUES: Hue[] = ['lilac', 'ice', 'mint', 'sand'];
-const COLLECTION_HUES: Hue[] = ['lilac', 'mint', 'sand'];
+import { WorkOrbit } from '@/components/work/WorkOrbit';
+import { profile, projects } from '@/content/profile';
+import { labStats, loadLab, type LabCollection } from '@/lab/load';
 
 const AGE_WORDS: Record<number, string> = { 15: 'Fifteen', 16: 'Sixteen', 17: 'Seventeen', 18: 'Eighteen', 19: 'Nineteen', 20: 'Twenty' };
+
+/** Läufe für den Tunnel: Empfehlungen zuerst, dann die Sammlungen im Reissverschluss, damit es abwechselt. */
+function tunnelRuns(collections: LabCollection[]): TunnelRun[] {
+  const lists = collections.map((c) => c.runs.filter((r) => r.shot).map((r) => ({ key: `${c.slug}/${r.slug}`, model: r.model, href: r.href, shot: r.shot!, collection: c.title, featured: !!r.featured })));
+  const out: (TunnelRun & { featured: boolean })[] = [];
+  for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (l[i]) out.push(l[i]);
+  return [...out.filter((r) => r.featured), ...out.filter((r) => !r.featured)];
+}
 
 export default function HomePage() {
   const { collections } = loadLab();
   const stats = labStats(collections);
-  const groups: FieldGroup[] = collections.map((c, i) => ({
-    title: c.title,
-    hue: COLLECTION_HUES[i % COLLECTION_HUES.length],
-    runs: c.runs.map((r) => ({ slug: r.slug, model: r.model, status: r.status, href: r.href, note: r.note })),
-  }));
+  const runs = tunnelRuns(collections);
+  // Der kurze Prompt passt in die Mitte; der lange (BIGGY) steht im Lab.
+  const short = [...collections].sort((x, y) => x.prompt.length - y.prompt.length)[0];
+  const prompt = short ? short.prompt.split('\n').filter(Boolean) : [];
 
   return (
     <>
@@ -71,9 +75,9 @@ export default function HomePage() {
           <header className="pf-section__head" data-reveal="">
             <span className="index">Selected work · {projects.length} projects</span>
             <h2>Things I built<br /><span className="pf-soft">and still use.</span></h2>
-            <p>From agents to client work. Open a project for the full story; public ones link to their repository.</p>
+            <p>Five projects, from agents to infrastructure. Scroll to turn the ring; public ones link to their repository.</p>
           </header>
-          <WorkList />
+          <WorkOrbit />
           <div className="pf-section__cta" data-reveal="">
             <RainbowButton href={profile.github} target="_blank" rel="noopener noreferrer">All repositories ↗</RainbowButton>
           </div>
@@ -83,36 +87,33 @@ export default function HomePage() {
           <Light palette="moss" seed={8} className="pf-light--band" />
           <span className="index" data-reveal="">Approach</span>
           <ProximityText text="Most of what I build starts as a conversation with a model and ends as code I understand line by line. The part I care about is where it actually works." />
-          <dl className="pf-stack" data-reveal="">
-            {stack.map((s, i) => (
-              <div key={s.label} style={{ '--hue': `var(--pf-t-${STACK_HUES[i % STACK_HUES.length]})` } as React.CSSProperties}>
-                <dt>{s.label}</dt><dd>{s.items}</dd>
-              </div>
-            ))}
-          </dl>
+          <ApproachFlow />
           <div className="pf-tools" data-reveal="">
-            <dl><div><dt>Every day</dt><dd>The tools open on my machine right now, from the models I think with to where the code ships.</dd></div></dl>
-            <ToolDock />
+            <p><span className="index">Every day</span>Open on my machine right now, from the models I think with to where the code ships.</p>
+            <ToolDock size={62} />
           </div>
         </section>
 
         <section id="lab" className="pf-section pf-lab">
-          <Light palette="ice" seed={7} className="pf-light--band" />
-          <header className="pf-section__head" data-reveal="">
-            <span className="index">AI Lab · {stats.runs} runs</span>
-            <h2>Every model.<br /><span className="pf-soft">Every result.</span></h2>
-            <p>{stats.runs} runs of {stats.models} models on the same prompts, failures included. Where a model produced a site, you can open it exactly as it came out.</p>
-          </header>
-          <dl className="pf-figures" data-reveal="">
-            <div><dt>Runs</dt><dd data-count={stats.runs}>{stats.runs}</dd></div>
-            <div><dt>Models</dt><dd data-count={stats.models}>{stats.models}</dd></div>
-            <div><dt>Live previews</dt><dd data-count={stats.previews}>{stats.previews}</dd></div>
-            <div><dt>Success rate</dt><dd><span data-count={stats.successRate}>{stats.successRate}</span><small>%</small></dd></div>
-          </dl>
-          <RunField groups={groups} />
-          <div className="pf-section__cta pf-section__cta--start" data-reveal="">
-            <RainbowButton href="/lab">Open the Lab</RainbowButton>
-          </div>
+          <LabTunnel
+            runs={runs}
+            prompt={prompt}
+            end={(
+              <>
+                <dl className="pf-figures--inline">
+                  <div><dt>Sites</dt><dd>{stats.runs}</dd></div>
+                  <div><dt>Models</dt><dd>{stats.models}</dd></div>
+                  <div><dt>Prompts</dt><dd>{stats.prompts}</dd></div>
+                </dl>
+                <p>Every one of them opens exactly as the model built it.</p>
+                <RainbowButton href="/lab">Open the Lab</RainbowButton>
+              </>
+            )}
+          >
+            <span className="index">AI Lab · {stats.runs} sites</span>
+            <h2>One prompt.<br /><span className="pf-soft">Every model.</span></h2>
+            <p className="pf-tunnel__lead">I give AI models the same prompt and publish the websites they build, untouched. Scroll to fly through all {stats.runs}.</p>
+          </LabTunnel>
         </section>
 
         <section id="contact" className="pf-section pf-contact">

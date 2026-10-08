@@ -1,5 +1,4 @@
 {
-  "model": "opus5",
-  "status": "success",
+  "model": "Claude Opus 5",
   "stack": "vanilla-html"
 }

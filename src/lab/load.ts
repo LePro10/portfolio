@@ -1,21 +1,14 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import {
-  PREVIEW_STATUSES,
-  SLUG_RE,
-  parseCollection,
-  parseRun,
-  sitePath,
-  type CollectionManifest,
-  type RunManifest,
-  type RunStatus,
-} from "./schema.ts";
+import { SLUG_RE, parseCollection, parseRun, sitePath, type CollectionManifest, type RunManifest } from "./schema.ts";
 
 export interface LabRun extends RunManifest {
   slug: string;
   collection: string;
-  /** Adresse des Artefakts, null ohne Vorschau. */
-  href: string | null;
+  /** Adresse des Artefakts. */
+  href: string;
+  /** Standbild der Seite (pnpm lab:shots), null solange keins aufgenommen ist. */
+  shot: string | null;
   files: number;
 }
 
@@ -31,12 +24,20 @@ export interface LabLoadResult {
   errors: string[];
 }
 
-const STATUS_ORDER: Record<RunStatus, number> = { success: 0, template: 1, "server-only": 2, failed: 3 };
 /** Dinge, die in einem ausgelieferten Artefakt nichts verloren haben. */
 const FORBIDDEN_IN_DIST = new Set(["node_modules", ".git", ".env", ".next"]);
 
 export function labRoot(cwd = process.cwd()): string {
   return join(cwd, "lab");
+}
+
+/** Standbilder liegen neben dem Export in public/, nicht im Lauf-Ordner (der bleibt Artefakt). */
+export function shotsRoot(root = labRoot()): string {
+  return join(root, "..", "public", "lab-shots");
+}
+
+export function shotPath(collection: string, run: string): string {
+  return `/lab-shots/${collection}/${run}.jpg`;
 }
 
 function readJson(file: string): unknown {
@@ -55,7 +56,7 @@ function walkDist(dir: string, rel: string, errors: string[]): number {
   return count;
 }
 
-function loadRun(collection: string, runsDir: string, slug: string, errors: string[]): LabRun | null {
+function loadRun(collection: string, runsDir: string, slug: string, shots: string, errors: string[]): LabRun | null {
   const rel = `lab/${collection}/runs/${slug}`;
   const dir = join(runsDir, slug);
   if (!statSync(dir).isDirectory()) {
@@ -88,17 +89,13 @@ function loadRun(collection: string, runsDir: string, slug: string, errors: stri
 
   const run = parsed.value;
   const distDir = join(dir, "dist");
-  const hasDist = existsSync(distDir);
-  const previewable = PREVIEW_STATUSES.includes(run.status);
   let files = 0;
-  if (previewable) {
-    if (!existsSync(join(distDir, "index.html"))) errors.push(`${rel}: Status "${run.status}" braucht dist/index.html`);
-    else files = walkDist(distDir, `${rel}/dist`, errors);
-  } else if (hasDist) {
-    errors.push(`${rel}: Status "${run.status}" darf kein dist/ haben — Artefakt löschen oder Status korrigieren`);
-  }
+  // Ins Lab kommt nur, was als Seite funktioniert: ohne Artefakt kein Lauf.
+  if (!existsSync(join(distDir, "index.html"))) errors.push(`${rel}: dist/index.html fehlt — ins Lab kommen nur Läufe mit funktionierender Seite`);
+  else files = walkDist(distDir, `${rel}/dist`, errors);
 
-  return { ...run, slug, collection, href: previewable ? sitePath(collection, slug) : null, files };
+  const shot = existsSync(join(shots, collection, `${slug}.jpg`)) ? shotPath(collection, slug) : null;
+  return { ...run, slug, collection, href: sitePath(collection, slug), shot, files };
 }
 
 function loadCollection(root: string, slug: string, errors: string[]): LabCollection | null {
@@ -134,7 +131,7 @@ function loadCollection(root: string, slug: string, errors: string[]): LabCollec
   const runs: LabRun[] = [];
   const models = new Map<string, string>();
   for (const runSlug of readdirSync(runsDir).sort()) {
-    const run = loadRun(slug, runsDir, runSlug, errors);
+    const run = loadRun(slug, runsDir, runSlug, shotsRoot(root), errors);
     if (!run) continue;
     const key = run.model.toLowerCase();
     const other = models.get(key);
@@ -142,7 +139,8 @@ function loadCollection(root: string, slug: string, errors: string[]): LabCollec
     models.set(key, runSlug);
     runs.push(run);
   }
-  runs.sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.model.localeCompare(b.model, "en", { sensitivity: "base" }));
+  // Hervorgehobene Läufe zuerst, danach alphabetisch.
+  runs.sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || a.model.localeCompare(b.model, "en", { sensitivity: "base", numeric: true }));
 
   return { ...parsed.value, slug, prompt: readFileSync(promptFile, "utf8").trimEnd(), runs };
 }
@@ -165,23 +163,17 @@ export function loadLab(root = labRoot()): LabLoadResult {
 }
 
 export interface LabStats {
+  /** Läufe = Seiten, die man öffnen kann. */
   runs: number;
-  success: number;
-  failed: number;
-  previews: number;
   models: number;
-  successRate: number;
+  prompts: number;
 }
 
 export function labStats(collections: LabCollection[]): LabStats {
   const runs = collections.flatMap((c) => c.runs);
-  const success = runs.filter((r) => r.status === "success").length;
   return {
     runs: runs.length,
-    success,
-    failed: runs.filter((r) => r.status === "failed").length,
-    previews: runs.filter((r) => r.href).length,
     models: new Set(runs.map((r) => r.model.toLowerCase())).size,
-    successRate: runs.length ? Math.round((success / runs.length) * 100) : 0,
+    prompts: collections.length,
   };
 }

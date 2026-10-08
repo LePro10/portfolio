@@ -104,11 +104,13 @@ export function Nav() {
             <Link key={l.href} href={l.href} aria-current={isCurrent(l) ? 'page' : undefined}>{l.label}</Link>
           ))}
         </nav>
-        {/* Der grüne Punkt heisst: offen für Projekte (siehe Kontakt). */}
+        {/* Glas wie die Pille daneben; der Punkt heisst: offen für Projekte. Beim Hover läuft
+            eine Lichtkante einmal um den Knopf, und der Text rollt wie die Menülinks. */}
         <Link href="/#contact" className="pf-cta" onClick={close}>
           <span className="pf-cta__live" aria-hidden="true" />
-          <span className="pf-cta__label">Get in touch</span>
-          <span className="pf-cta__arrow" aria-hidden="true">→</span>
+          <span className="pf-sr">Contact</span>
+          <span className="pf-cta__label" aria-hidden="true"><span>Let’s talk</span><span>Let’s talk</span></span>
+          <svg className="pf-cta__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" /></svg>
         </Link>
         <button type="button" className="pf-toggle" aria-expanded={open} aria-controls="pf-menu" onClick={() => setOpen(!open)}>
           <span>{open ? 'Close' : 'Menu'}</span><i /><i />

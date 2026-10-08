@@ -1,5 +1,4 @@
 {
-  "model": "qwen-3.6-max",
-  "status": "success",
+  "model": "Qwen 3.6 Max",
   "stack": "next-static"
 }

@@ -1,5 +1,4 @@
 {
-  "model": "Qwen3.6-Plus",
-  "status": "success",
+  "model": "Qwen 3.6 Plus",
   "stack": "react-vite"
 }

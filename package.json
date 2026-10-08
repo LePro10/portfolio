@@ -15,7 +15,8 @@
     "validate": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "lab:check": "node scripts/lab.ts check",
     "lab:build": "node scripts/lab.ts build",
-    "lab:add": "node scripts/lab.ts add"
+    "lab:add": "node scripts/lab.ts add",
+    "lab:shots": "node scripts/lab-shots.ts"
   },
   "dependencies": {
     "@react-three/fiber": "9.3.0",
@@ -31,6 +32,7 @@
     "@types/three": "0.180.0",
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
+    "playwright-core": "1.56.1",
     "typescript": "^5.9",
     "vitest": "^4.1.8"
   }

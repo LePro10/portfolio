@@ -8,42 +8,86 @@ export const profile = {
   email: 'contact@neuralhub.dev',
 };
 
-export type CoverKind = 'rings' | 'terrain' | 'grid' | 'flow' | 'map' | 'wave';
 /** Lichtfarben aus der Dashboard-Palette (Tokens --pf-t-* in globals.css). */
 export type Hue = 'ice' | 'azure' | 'lilac' | 'sand' | 'ember' | 'mint';
+/** Welche Illustration (components/work/ProjectArt.tsx) ein Projekt zeigt. */
+export type ArtKind = 'hub' | 'designer' | 'terminal' | 'map' | 'host';
 
 export interface Project {
+  /** Anker für Links aus dem Footer: /#project-<slug>. */
+  slug: string;
   name: string;
+  /** Was es ist, in zwei, drei Worten. */
+  kind: string;
   stack: string;
   summary: string;
-  tags: string;
-  cover: CoverKind;
-  /** Eigene Lichtfarbe: Nummer, Hover-Balken und Cover leuchten darin. */
-  hue: Hue;
-  /** Longer text for the project dialog. */
+  /** Longer text, shown next to the card when it faces the front. */
   details: string;
+  tags: string[];
+  art: ArtKind;
+  /** Eigene Lichtfarbe: Karte, Schrift und Hintergrund leuchten darin. */
+  hue: Hue;
   /** Public repositories link out; private ones are listed without a link. */
   url?: string;
 }
 
+/** Reihenfolge = Reihenfolge im Karussell. VoidHost zuletzt: läuft, aber ruhiger. */
 export const projects: Project[] = [
-  { name: 'NeuralHub', stack: 'TypeScript', summary: 'Personal AI dashboard run by Luna, an agent I built to handle my day-to-day tooling.', tags: 'Agents, Dashboard, LLM tooling', cover: 'rings', hue: 'lilac', details: 'A self-hosted hub that collects my tools, notes and automations in one place. Luna, the agent behind it, can run tasks, look things up and report back, so the dashboard is less a website and more a control room.' },
-  { name: 'omp-designer', stack: 'JavaScript', summary: 'Design workflow for the Pi coding agent: anti-slop rules, visual review and design tooling.', tags: 'AI tooling, Design systems', cover: 'wave', hue: 'sand', details: 'Gives a coding agent taste: a set of design rules against generic AI layouts, a loop that screenshots and reviews its own output, and tooling to push results closer to a real design system.', url: 'https://github.com/LePro10/omp-designer' },
-  { name: 'aiBrowser', stack: 'TypeScript', summary: 'Browser interface where a model navigates and automates pages for you.', tags: 'Automation, Agents', cover: 'flow', hue: 'ice', details: 'An experiment in letting a model use the web like a person: it reads pages, clicks, fills in forms and explains what it did, while you watch every step.' },
-  { name: 'multiTerminal', stack: 'Electron', summary: 'Terminal grid with split panes, reusable layouts and broadcast input to every pane.', tags: 'Developer tools, Desktop', cover: 'grid', hue: 'mint', details: 'An Electron app that tiles many terminals into one window. Layouts can be saved as templates, and one input line can be broadcast to every pane at once, which is handy for servers and parallel builds.', url: 'https://github.com/LePro10/multiTerminal' },
-  { name: 'VoidHost', stack: 'C#', summary: 'Minecraft server hosting with cloud sync, SSH tunnelling and multi-device management.', tags: 'Networking, Infrastructure', cover: 'terrain', hue: 'ember', details: 'Host Minecraft servers from your own machines: worlds sync to the cloud, SSH tunnels make them reachable without port forwarding, and several devices can be managed from one place.' },
-  { name: 'japanMap', stack: 'TypeScript', summary: 'Interactive map for exploring places and data across Japan.', tags: 'Maps, Data, Interaction', cover: 'map', hue: 'azure', details: 'A map-first way to explore Japan: places, regions and data layers you can move through interactively instead of reading them from a list.', url: 'https://github.com/LePro10/japanMap' },
-  { name: 'mcAi', stack: 'JavaScript', summary: 'Experiments that connect Minecraft workflows to AI-powered tooling.', tags: 'AI, Games', cover: 'flow', hue: 'mint', details: 'A playground for combining Minecraft with AI: generating content, automating repetitive workflows and testing how far models can go inside a game.' },
-  { name: 'piRemote', stack: 'Dart', summary: 'Remote-control app and tooling for Raspberry Pi devices.', tags: 'Hardware, Mobile', cover: 'rings', hue: 'ice', details: 'A Flutter app plus helper tools to control Raspberry Pi devices from a phone: run commands, check status and trigger scripts without opening a terminal.' },
-  { name: 'InFITnity System', stack: 'PHP', summary: 'WordPress booking system with Google Calendar sync and admin tools, built for a fitness studio.', tags: 'Client work, Booking', cover: 'grid', hue: 'ember', details: 'A booking system on WordPress for a fitness studio. Bookings sync both ways with Google Calendar, and the admin area handles slots, customers and changes.' },
-  { name: 'QuizletPlus', stack: 'React', summary: 'Learning app for studying and organising school material.', tags: 'Education, Web app', cover: 'wave', hue: 'sand', details: 'A study app for school: create sets, organise material by subject and practise with modes that focus on what you still get wrong.' },
+  {
+    slug: 'neuralhub', name: 'NeuralHub', kind: 'AI dashboard', stack: 'TypeScript', hue: 'lilac', art: 'hub',
+    summary: 'My personal AI dashboard, run by Luna, an agent I built to handle my day-to-day tooling.',
+    details: 'A self-hosted hub for my tools, notes and automations. Luna, the agent behind it, runs tasks, looks things up and reports back, so the dashboard is less a website and more a control room.',
+    tags: ['Agents', 'Dashboard', 'Self-hosted'],
+  },
+  {
+    slug: 'omp-designer', name: 'omp-designer', kind: 'Design tooling for agents', stack: 'JavaScript', hue: 'sand', art: 'designer',
+    summary: 'A design workflow for the Pi coding agent: anti-slop rules, visual review and design tooling.',
+    details: 'Gives a coding agent taste: rules against generic AI layouts, a loop that screenshots and reviews its own output, and tooling that pushes results towards a real design system.',
+    tags: ['AI tooling', 'Design systems', 'Visual review'], url: 'https://github.com/LePro10/omp-designer',
+  },
+  {
+    slug: 'multiterminal', name: 'multiTerminal', kind: 'Desktop app', stack: 'Electron', hue: 'mint', art: 'terminal',
+    summary: 'A terminal grid with split panes, reusable layouts and one input line broadcast to every pane.',
+    details: 'Tiles many terminals into one window. Layouts are saved as templates, and a single input line can go to every pane at once, which is handy for servers and parallel builds.',
+    tags: ['Developer tools', 'Electron', 'Open source'], url: 'https://github.com/LePro10/multiTerminal',
+  },
+  {
+    slug: 'japanmap', name: 'japanMap', kind: 'Interactive map', stack: 'TypeScript', hue: 'ice', art: 'map',
+    summary: 'An interactive map for exploring places and data across Japan.',
+    details: 'A map-first way to explore Japan: places, regions and data layers you move through directly instead of reading them from a list.',
+    tags: ['Maps', 'Data', 'Interaction'], url: 'https://github.com/LePro10/japanMap',
+  },
+  {
+    slug: 'voidhost', name: 'VoidHost', kind: 'Server hosting', stack: 'C#', hue: 'ember', art: 'host',
+    summary: 'Minecraft server hosting with cloud sync, SSH tunnelling and multi-device management.',
+    details: 'Host Minecraft servers from your own machines: worlds sync to the cloud, SSH tunnels make them reachable without port forwarding, and several devices are managed from one place. Quieter these days.',
+    tags: ['Networking', 'Infrastructure', 'C#'],
+  },
 ];
 
-export const stack = [
-  { label: 'Languages', items: 'TypeScript, JavaScript, C#, PHP, Dart' },
-  { label: 'AI', items: 'Claude Code, agents, MCP, prompt tooling' },
-  { label: 'Web', items: 'React, Three.js, Vite, Tailwind' },
-  { label: 'Systems', items: 'Electron, WordPress, SSH, Raspberry Pi' },
+/**
+ * Approach als Ablauf: so entsteht bei mir ein Projekt. Jede Stufe nennt die Werkzeuge,
+ * die dort wirklich im Einsatz sind (ersetzt die alte Stack-Liste).
+ */
+export const approach = [
+  {
+    step: 'Conversation',
+    title: 'It starts as a conversation.',
+    text: 'I describe the problem to a model, argue with the plan and cut it down until it is small enough to build.',
+    tools: ['Claude Code', 'Codex', 'Agents', 'MCP'],
+  },
+  {
+    step: 'Code',
+    title: 'It becomes code I can read.',
+    text: 'Every line the model writes, I read, change or delete. If I cannot explain it, it does not ship.',
+    tools: ['TypeScript', 'JavaScript', 'C#', 'PHP', 'Dart'],
+  },
+  {
+    step: 'Running',
+    title: 'It ends where it actually works.',
+    text: 'On a screen, a server or a Raspberry Pi. Done means someone uses it, starting with me.',
+    tools: ['React', 'Three.js', 'Electron', 'SSH', 'Raspberry Pi'],
+  },
 ];
 
 /** Everyday tools for the dock in Approach. `fit` balances each logo's optical size on its tile. */
@@ -72,4 +116,49 @@ export const site = {
   url: 'https://neuralhub.dev',
   /** Privates Dashboard, eigener Host und eigenes Repo. Nur verlinkt. */
   dashboard: 'https://dashboard.neuralhub.dev',
+  /** Quellcode dieser Seite (öffentlich). */
+  source: 'https://github.com/LePro10/portfolio',
 };
+
+export interface FooterLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+/** Footer-Spalten. Lab-Links (Sammlungen, Empfehlungen) ergänzt Footer.tsx aus den Lab-Daten. */
+export const footer: { title: string; links: FooterLink[] }[] = [
+  {
+    title: 'Index',
+    links: [
+      { label: 'About', href: '/#about' },
+      { label: 'Selected work', href: '/#work' },
+      { label: 'Approach', href: '/#approach' },
+      { label: 'AI Lab', href: '/#lab' },
+      { label: 'Contact', href: '/#contact' },
+    ],
+  },
+  {
+    title: 'Work',
+    links: projects.map((p) => ({ label: p.name, href: `/#project-${p.slug}` })),
+  },
+  {
+    title: 'Services',
+    links: [
+      { label: 'Websites', href: '/services#website' },
+      { label: 'Web apps', href: '/services#web-app' },
+      { label: 'AI integration', href: '/services#ai-integration' },
+      { label: 'Process', href: '/services#process' },
+      { label: 'Questions', href: '/services#faq' },
+    ],
+  },
+  {
+    title: 'Elsewhere',
+    links: [
+      { label: 'GitHub', href: profile.github, external: true },
+      { label: 'Email', href: `mailto:${profile.email}`, external: true },
+      { label: 'Dashboard', href: site.dashboard, external: true },
+      { label: 'Site source', href: site.source, external: true },
+    ],
+  },
+];

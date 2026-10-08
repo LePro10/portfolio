@@ -1,6 +1,0 @@
-{
-  "model": "nemotron3.5lightning",
-  "status": "failed",
-  "stack": "react-vite",
-  "note": "No usable static build."
-}

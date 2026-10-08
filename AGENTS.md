@@ -25,6 +25,11 @@ Keine Weiterleitung aufs Dashboard: `dashboard.neuralhub.dev` routet die Edge di
   `classList` auf React-Elemente schreiben — React setzt `className` neu, das Element verschwindet.
 - AI-Lab-Daten nur nach `lab/README.md`. `pnpm lab:check` muss grün sein;
   Artefakte in `lab/**/dist` nicht von Hand „verschönern“.
+- Ins Lab kommen nur funktionierende Seiten: keine Fehlschläge, Templates oder Server-only-Läufe.
+  Neuer Lauf → `pnpm lab:shots` und das Standbild ansehen.
+- Gepinnte Scroll-Szenen laufen über `components/motion/useScrollStage.ts`; pro Bild nur
+  transform/opacity direkt am DOM schreiben, nie React-State. Jede Szene braucht ein
+  statisches Layout unter `html:not(.pf-motion)`.
 - `src/lab/rewrite.ts` geändert → `REWRITE_VERSION` in `scripts/lab.ts` erhöhen
   und die Vorschauen im Browser prüfen (`pnpm build && pnpm preview`).
 - Keine neuen Dependencies ohne Grund. pnpm.

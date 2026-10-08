@@ -1,5 +1,4 @@
 {
-  "model": "qwen3.6-35B-A3B",
-  "status": "success",
+  "model": "Qwen 3.6 35B-A3B",
   "stack": "next-static"
 }

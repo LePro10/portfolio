@@ -11,6 +11,7 @@ import './pages.css';
 import './motion-hero.css';
 import './motion-work.css';
 import './motion-sections.css';
+import './motion-lab.css';
 import './motion-chrome.css';
 
 const sans = DM_Sans({ subsets: ['latin'], variable: '--font-sans', axes: ['opsz'], display: 'swap' });
@@ -20,7 +21,7 @@ const button = Inter({ subsets: ['latin'], weight: ['500', '600'], variable: '--
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${profile.name} — AI, tools and interfaces`, template: `%s · ${profile.name}` },
-  description: 'I build AI tools, agents and the interfaces around them. Portfolio, services and a public AI Lab with every model run, failures included.',
+  description: 'I build AI tools, agents and the interfaces around them. Portfolio, services and a public AI Lab where models build real websites from the same prompts.',
   openGraph: { type: 'website', siteName: profile.name, url: site.url },
 };
 

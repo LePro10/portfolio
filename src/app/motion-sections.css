@@ -12,54 +12,6 @@
     color-mix(in oklab, var(--pf-bright) calc(var(--s, 1) * 100%), rgb(255 255 255 / .2)));
 }
 
-/* Stack-Spalten und Lab-Zahlen kommen nacheinander, im selben Takt wie die Lichtstriche. */
-.pf-motion .pf-stack > div,
-.pf-motion .pf-figures > div {
-  opacity: 0; translate: 0 14px;
-  transition: opacity .8s var(--pf-ease-out), translate 1s var(--pf-ease-out);
-  transition-delay: calc(var(--n, 0) * 80ms + .1s);
-}
-.pf-motion .pf-stack > div:nth-child(2), .pf-motion .pf-figures > div:nth-child(2) { --n: 1; }
-.pf-motion .pf-stack > div:nth-child(3), .pf-motion .pf-figures > div:nth-child(3) { --n: 2; }
-.pf-motion .pf-stack > div:nth-child(4), .pf-motion .pf-figures > div:nth-child(4) { --n: 3; }
-.pf-motion .pf-stack[data-in] > div,
-.pf-motion .pf-figures[data-in] > div { opacity: 1; translate: 0 0; }
-
-/* ─── Lauf-Matrix: Legende als Filter ─────────────────────────────────── */
-.pf-runfield__legend { gap: 8px; justify-content: flex-end; }
-.pf-runfield__chip {
-  display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px;
-  border: 1px solid var(--pf-line); border-radius: 999px; background: rgb(255 255 255 / .025);
-  font: inherit; font-size: 14px; color: var(--pf-fg); cursor: pointer;
-  transition: color .25s, background-color .25s, border-color .25s, opacity .25s;
-}
-.pf-runfield__chip:hover { color: var(--pf-bright); border-color: rgb(255 255 255 / .2); }
-.pf-runfield__chip[aria-pressed="true"] { color: var(--pf-bright); background: rgb(255 255 255 / .09); border-color: rgb(255 255 255 / .4); }
-.pf-runfield[data-filter] .pf-runfield__chip[aria-pressed="false"] { opacity: .6; }
-.pf-runfield[data-filter] .pf-runfield__chip[aria-pressed="false"]:hover { opacity: 1; }
-
-/* Gefiltert: nur die gewählten Felder leuchten, die übrigen treten fast ganz zurück. */
-.pf-run { transition: scale .25s var(--pf-ease-out), box-shadow .25s, opacity .45s var(--pf-ease-out), filter .45s; }
-.pf-runfield[data-filter="success"] .pf-run:not(.pf-run--success),
-.pf-runfield[data-filter="template"] .pf-run:not(.pf-run--template),
-.pf-runfield[data-filter="server-only"] .pf-run:not(.pf-run--server-only),
-.pf-runfield[data-filter="failed"] .pf-run:not(.pf-run--failed) { opacity: .12; filter: saturate(0); }
-
-/* Nach dem Hochfahren zieht einmal ein ruhiger Lichtschein über die Matrix (Overlay:
-   auf dem dunklen Grund fast unsichtbar, auf den Feldern ein Aufhellen). */
-.pf-runfield__groups { position: relative; }
-.pf-motion .pf-runfield__groups::after {
-  content: ''; position: absolute; inset: -8px 0; pointer-events: none; opacity: 0;
-  background: linear-gradient(100deg, transparent 42%, rgb(255 255 255 / .75) 50%, transparent 58%) 120% 0 / 250% 100% no-repeat;
-  mix-blend-mode: overlay;
-}
-.pf-motion .pf-runfield[data-in] .pf-runfield__groups::after { animation: pf-scan 2.6s var(--pf-ease) 2.9s both; }
-@keyframes pf-scan {
-  0% { opacity: 0; background-position: 120% 0; }
-  15%, 80% { opacity: 1; }
-  100% { opacity: 0; background-position: -20% 0; }
-}
-
 /* ─── Kontakt ──────────────────────────────────────────────────────────── */
 /* Die Sonne folgt der Maus ein Stück entlang des Horizonts (--sun-x aus HorizonGlow). */
 .pf-horizon::after { translate: calc(-50% + var(--sun-x, 0px)) 0; }
@@ -88,8 +40,6 @@
 @keyframes pf-copied { 0% { scale: .86; } 60% { scale: 1.06; } 100% { scale: 1; } }
 
 @media (max-width: 700px) {
-  .pf-runfield__legend { justify-content: flex-start; }
-  .pf-runfield__chip { min-height: 40px; padding: 0 12px; }
   .pf-contact__copy { margin-top: 18px; }
 }
 
@@ -101,3 +51,141 @@
 }
 .pf-contact { padding-bottom: 15vh; }
 .pf-contact .pf-horizon { bottom: 10vh; }
+
+/* ─── Approach als Ablauf (components/approach/ApproachFlow.tsx) ──────────
+   Links die drei Stufen, rechts drei Ebenen im Raum. Transform, Deckkraft und --t (Arbeit
+   innerhalb der Ebene, 0 … 1) schreibt JS; der Inhalt rechnet daraus selbst, was er zeigt. */
+.pf-flow { position: relative; height: calc(var(--n) * 100svh); margin: 6vh calc(50% - 50vw) 0; }
+.pf-flow__stage {
+  position: sticky; top: 0; height: 100svh; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 4vw;
+  padding: 72px var(--pf-inset) 0;
+}
+.pf-flow__steps { position: relative; display: grid; gap: 34px; margin: 0; padding: 0 0 0 30px; list-style: none; }
+.pf-flow__rail { position: absolute; left: 0; top: 4px; bottom: 4px; width: 1px; background: var(--pf-line); }
+.pf-flow__rail span {
+  position: absolute; inset: 0; transform-origin: top; scale: 1 0;
+  background: linear-gradient(rgb(var(--pf-t-lilac)), rgb(var(--pf-t-mint)) 50%, rgb(var(--pf-t-sand)));
+  box-shadow: 0 0 10px rgb(var(--pf-t-mint) / .6);
+}
+.pf-flow__steps > li { position: relative; opacity: .38; transition: opacity .6s var(--pf-ease-out); }
+.pf-flow__steps > li[data-active] { opacity: 1; }
+.pf-flow__steps > li[data-done] { opacity: .55; }
+.pf-flow__steps > li::before {
+  content: ''; position: absolute; left: -34px; top: 3px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--pf-bg); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); transition: background-color .5s, box-shadow .5s;
+}
+.pf-flow__steps > li[data-active]::before, .pf-flow__steps > li[data-done]::before { background: rgb(var(--pf-t-mint)); box-shadow: 0 0 12px rgb(var(--pf-t-mint) / .8); }
+.pf-flow__nr { display: block; font: 11px var(--font-mono), monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--pf-dim); }
+.pf-flow__steps h3 { margin: 10px 0 0; font-size: clamp(22px, 2.1vw, 32px); font-weight: 400; line-height: 1.15; letter-spacing: -.025em; color: var(--pf-bright); }
+/* Text und Werkzeuge nur bei der aktiven Stufe: klappt weich auf (0fr → 1fr). */
+.pf-flow__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s var(--pf-ease); }
+.pf-flow__more > * { min-height: 0; overflow: hidden; }
+.pf-flow__steps > li[data-active] .pf-flow__more { grid-template-rows: 1fr; }
+.pf-flow__more p { margin: 14px 0 0; max-width: 42ch; font-size: 16px; line-height: 1.6; color: var(--pf-fg); overflow: hidden; }
+.pf-flow__more ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 16px 0 0; list-style: none; overflow: hidden; }
+.pf-flow__more ul li { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--pf-line); background: rgb(255 255 255 / .03); font-size: 13px; color: var(--pf-fg); }
+
+.pf-flow__scene { position: relative; height: min(440px, 62svh); perspective: 1400px; perspective-origin: 30% 30%; transform-style: preserve-3d; }
+.pf-flow__layer {
+  --t: 0;
+  position: absolute; left: 50%; top: 50%; width: min(540px, 40vw); height: min(340px, 48svh); margin: calc(min(340px, 48svh) / -2) 0 0 calc(min(540px, 40vw) / -2);
+  overflow: hidden; border-radius: 18px; padding: 0 0 18px;
+  border: 1px solid rgb(255 255 255 / .1);
+  background: linear-gradient(180deg, rgb(24 27 33 / .96), rgb(12 13 17 / .97));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 40px 90px -30px rgb(0 0 0 / .95), 0 0 0 1px rgb(0 0 0 / .4);
+  font: 13px/1.55 var(--font-mono), monospace; color: var(--pf-fg);
+  will-change: transform, opacity;
+}
+.pf-flow__layer > header {
+  display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 16px; margin-bottom: 16px;
+  border-bottom: 1px solid var(--pf-line); font: 500 13px var(--font-sans), sans-serif; color: var(--pf-bright);
+}
+.pf-flow__layer > header span { margin-left: auto; font: 11px var(--font-mono), monospace; color: var(--pf-dim); }
+.pf-flow__logo { width: 14px; height: 14px; background: url('/tools/claude.svg') center / contain no-repeat; }
+.pf-flow__layer--chat { --hue: var(--pf-t-lilac); }
+.pf-flow__layer--code { --hue: var(--pf-t-mint); }
+.pf-flow__layer--run { --hue: var(--pf-t-sand); }
+.pf-flow__layer::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70% 60% at 100% 0%, rgb(var(--hue) / .14), transparent 70%); }
+
+/* Ebene 1: Gespräch. Nachrichten erscheinen nacheinander mit --t. */
+.pf-flow__msg, .pf-flow__typing {
+  --show: clamp(0, calc((var(--t) - var(--i) * .2) * 6), 1);
+  opacity: var(--show); translate: 0 calc((1 - var(--show)) * 10px);
+  margin: 0 16px 10px; padding: 10px 13px; border-radius: 12px; max-width: 84%;
+  font: 13px/1.5 var(--font-sans), sans-serif; background: rgb(255 255 255 / .05); border: 1px solid var(--pf-line);
+}
+.pf-flow__msg--me { margin-left: auto; background: rgb(var(--pf-t-lilac) / .14); border-color: rgb(var(--pf-t-lilac) / .25); color: var(--pf-bright); }
+.pf-flow__msg b { display: block; margin-bottom: 4px; font-weight: 500; color: rgb(var(--pf-t-lilac)); }
+.pf-flow__msg ol { margin: 0; padding-left: 18px; }
+.pf-flow__typing { display: flex; gap: 4px; width: fit-content; padding: 12px; }
+.pf-flow__typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--pf-dim); animation: pf-flow-dot 1.2s ease-in-out infinite; }
+.pf-flow__typing i:nth-child(2) { animation-delay: .15s; }
+.pf-flow__typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes pf-flow-dot { 30% { translate: 0 -3px; background: var(--pf-bright); } }
+
+/* Ebene 2: Code, Zeile für Zeile; ein Lichtbalken liest mit. */
+.pf-flow__tab { padding: 5px 10px; border-radius: 8px; background: rgb(255 255 255 / .07); font: 12px var(--font-mono), monospace; }
+.pf-flow__tab.is-dim { background: none; color: var(--pf-dim); }
+.pf-flow__layer pre { position: relative; z-index: 1; margin: 0; padding: 0 16px; font: inherit; }
+.pf-flow__line { --show: clamp(0, calc(var(--t) * 10 - var(--i)), 1); display: block; min-height: 1.55em; opacity: calc(.15 + var(--show) * .85); white-space: pre; }
+.pf-flow__line em { display: inline-block; width: 26px; font-style: normal; color: var(--pf-faint); }
+.pf-flow__line .k { color: rgb(var(--pf-t-lilac)); }
+.pf-flow__line .f { color: rgb(var(--pf-t-ice)); }
+.pf-flow__line .t { color: rgb(var(--pf-t-mint)); }
+.pf-flow__line .s { color: rgb(var(--pf-t-sand)); }
+.pf-flow__line .c { color: var(--pf-dim); font-style: italic; }
+.pf-flow__reading {
+  position: absolute; left: 8px; right: 8px; top: 58px; height: 1.55em; border-radius: 6px; pointer-events: none;
+  background: rgb(var(--pf-t-mint) / .1); box-shadow: inset 2px 0 0 rgb(var(--pf-t-mint));
+  translate: 0 calc(min(var(--t) * 10, 7.6) * 1.55em); font-size: 13px;
+}
+
+/* Ebene 3: läuft. Vier Fenster melden nacheinander „built“. */
+.pf-flow__live { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--pf-t-mint)); box-shadow: 0 0 10px rgb(var(--pf-t-mint)); }
+.pf-flow__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px; }
+.pf-flow__grid > div {
+  --show: clamp(0, calc((var(--t) - .35 - var(--i) * .1) * 6), 1);
+  display: grid; gap: 5px; padding: 10px 11px; border-radius: 10px; background: rgb(0 0 0 / .3); border: 1px solid var(--pf-line);
+  font-size: 11.5px;
+}
+.pf-flow__grid span { color: var(--pf-dim); font-size: 10.5px; }
+.pf-flow__grid code { font: inherit; color: var(--pf-bright); white-space: nowrap; }
+.pf-flow__grid code b { font-weight: 400; color: rgb(var(--pf-t-mint)); }
+.pf-flow__grid i { display: block; height: 4px; border-radius: 2px; background: rgb(255 255 255 / .12); width: calc(30% + var(--show) * 50%); }
+.pf-flow__grid i:nth-of-type(2) { width: calc(20% + var(--show) * 35%); }
+.pf-flow__grid i:nth-of-type(3) { width: calc(10% + var(--show) * 60%); }
+.pf-flow__grid strong { font-weight: 400; color: rgb(var(--pf-t-mint)); opacity: var(--show); }
+.pf-flow__layer footer {
+  display: flex; align-items: center; gap: 10px; margin: 10px 14px 0; padding: 9px 12px; border-radius: 10px;
+  background: rgb(var(--pf-t-mint) / .08); border: 1px solid rgb(var(--pf-t-mint) / .3); color: var(--pf-bright); font-size: 12px;
+}
+.pf-flow__layer footer b { font-weight: 400; letter-spacing: .1em; text-transform: uppercase; font-size: 10.5px; color: rgb(var(--pf-t-mint)); }
+.pf-flow__caret { width: 7px; height: 14px; background: rgb(var(--pf-t-mint)); animation: pa-blink 1.1s steps(1) infinite; }
+
+/* Werkzeug-Dock unter dem Ablauf: mittig, eine Zeile Text. */
+.pf-tools { display: grid; justify-items: center; gap: 4px; margin-top: -6vh; text-align: center; }
+.pf-tools p { max-width: 46ch; margin: 0; font-size: 16px; line-height: 1.6; color: var(--pf-fg); }
+.pf-tools .index { justify-content: center; margin-bottom: 12px; }
+/* Breite fürs Dock: es misst sich an seinem Container (cqw). */
+.pf-tools .pf-dock { width: 100%; justify-content: center; }
+
+@media (max-width: 900px) {
+  .pf-flow__stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: start; gap: 2vh; padding-top: 88px; }
+  .pf-flow__steps { gap: 0; }
+  .pf-flow__steps > li:not([data-active]) { display: none; }
+  .pf-flow__steps > li::before, .pf-flow__rail { display: none; }
+  .pf-flow__steps { padding-left: 0; }
+  .pf-flow__more p { font-size: 15px; }
+  .pf-flow__scene { height: 100%; min-height: 340px; perspective-origin: 50% 20%; }
+  .pf-flow__layer { width: min(460px, 86vw); height: 300px; margin: -150px 0 0 calc(min(460px, 86vw) / -2); font-size: 12px; }
+  .pf-flow__msg, .pf-flow__typing { font-size: 12.5px; }
+}
+
+/* Ohne Bewegung: die drei Stufen untereinander, jede Ebene fertig gezeigt. */
+html:not(.pf-motion) .pf-flow { height: auto; margin-inline: 0; }
+html:not(.pf-motion) .pf-flow__stage { position: static; height: auto; overflow: visible; padding: 0; gap: 40px; }
+html:not(.pf-motion) .pf-flow__steps > li { display: block; opacity: 1; }
+html:not(.pf-motion) .pf-flow__more { grid-template-rows: 1fr; }
+html:not(.pf-motion) .pf-flow__scene { display: grid; gap: 16px; height: auto; perspective: none; }
+html:not(.pf-motion) .pf-flow__layer { --t: 1; position: relative; left: auto; top: auto; margin: 0; width: 100%; }

@@ -1,5 +1,4 @@
 {
-  "model": "qwen3.6-27B",
-  "status": "success",
+  "model": "Qwen 3.6 27B",
   "stack": "vanilla-html"
 }

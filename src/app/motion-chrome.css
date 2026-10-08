@@ -57,25 +57,37 @@
   background: radial-gradient(50% 60% at 50% 100%, rgb(var(--pf-t-ice) / .09), rgb(var(--pf-t-mint) / .04) 45%, transparent 75%);
 }
 .pf-signoff > * { position: relative; }
-.pf-signoff__top { display: flex; justify-content: space-between; align-items: end; gap: 24px 40px; flex-wrap: wrap; }
-.pf-signoff__links { display: flex; gap: 8px; flex-wrap: wrap; }
-.pf-signoff__links a {
-  display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px;
-  border: 1px solid var(--pf-glass-line); background: rgb(255 255 255 / .03);
-  font-size: 15px; color: var(--pf-fg); text-decoration: none;
-  transition: color .25s, background-color .25s, border-color .25s;
+/* Oben: links Einladung, Adresse und Ortszeit, rechts Linkspalten wie ein klassischer Footer. */
+.pf-signoff__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 48px 64px; align-items: start; }
+.pf-signoff__intro { display: grid; gap: 14px; justify-items: start; }
+.pf-signoff__pitch { margin: 0; max-width: 22ch; font-size: 22px; line-height: 1.3; letter-spacing: -.015em; color: var(--pf-bright); }
+.pf-signoff__mail {
+  font: 14px var(--font-mono), monospace; color: rgb(var(--pf-t-mint)); text-decoration: none;
+  padding: 3px 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .45s var(--pf-ease);
 }
-.pf-signoff__links a:hover { color: var(--pf-bright); background: rgb(255 255 255 / .07); border-color: rgb(255 255 255 / .16); }
-.pf-signoff__clock { display: grid; justify-items: end; gap: 6px; margin: 0; }
+.pf-signoff__mail:hover { background-size: 100% 1px; }
+.pf-signoff__clock { display: grid; justify-items: start; gap: 6px; margin: 18px 0 0; }
 .pf-signoff__clock > span { font: 11px var(--font-mono), monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--pf-dim); }
+.pf-signoff__cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 28px; }
+.pf-signoff__cols h2 {
+  margin: 0 0 18px; font: 11px var(--font-mono), monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--pf-dim);
+}
+.pf-signoff__cols ul { display: grid; gap: 11px; margin: 0; padding: 0; list-style: none; }
+.pf-signoff__cols a {
+  font-size: 15px; line-height: 1.35; color: var(--pf-fg); text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: color .25s, background-size .45s var(--pf-ease);
+}
+.pf-signoff__cols a:hover { color: var(--pf-bright); background-size: 100% 1px; }
+.pf-signoff__cols a span { color: var(--pf-dim); }
 .pf-clock { font-size: 28px; letter-spacing: -.02em; color: var(--pf-bright); font-variant-numeric: tabular-nums; }
 .pf-clock > span[aria-hidden] { display: inline-block; margin-inline: 1px; }
 .pf-motion .pf-clock[data-live] > span[aria-hidden] { animation: pf-tick 2s ease-in-out infinite; }
 @keyframes pf-tick { 50% { opacity: .25; } }
 
 .pf-signoff__mark {
-  margin: 8vh 0 4vh; white-space: nowrap; text-align: center; user-select: none;
-  font-size: clamp(48px, 12.4vw, 230px); line-height: .9; letter-spacing: -.055em; font-weight: 500;
+  margin: 9vh 0 4vh; white-space: nowrap; text-align: center; user-select: none;
+  /* Etwas weniger eng als früher (-.055em): bei 500er Schnitt berührten sich die Buchstaben. */
+  font-size: clamp(48px, 11.6vw, 220px); line-height: .9; letter-spacing: -.028em; font-weight: 500;
 }
 .pf-signoff__mark > span[aria-hidden] { display: inline-block; }
 /* Verlauf je Buchstabe: background-clip am Elternteil malt nicht durch transformierte Kinder. */
@@ -106,11 +118,14 @@
 .pf-top:hover .pf-top__arrow i:first-child { translate: 0 -150%; }
 .pf-top:hover .pf-top__arrow i + i { translate: 0 0; }
 
+@media (max-width: 1100px) {
+  .pf-signoff__top { grid-template-columns: 1fr; }
+  .pf-signoff__cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 700px) {
   .pf-signoff { padding-top: 10vh; }
-  .pf-signoff__top { flex-direction: column; align-items: stretch; }
-  .pf-signoff__clock { justify-items: start; grid-auto-flow: row; }
-  .pf-signoff__mark { font-size: 14.6vw; margin: 7vh 0 3vh; text-align: left; }
+  .pf-signoff__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-signoff__mark { font-size: 13.4vw; margin: 7vh 0 3vh; text-align: left; }
   .pf-signoff .pf-footer { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
 
@@ -140,32 +155,6 @@
   transition-delay: calc(var(--d, 0s) + .35s + var(--j, 0) * 70ms), calc(var(--d, 0s) + .35s + var(--j, 0) * 70ms), 0s, 0s;
 }
 .pf-motion .pf-package[data-in] li { opacity: 1; translate: 0 0; }
-
-/* ─── Lab ──────────────────────────────────────────────────────────────── */
-/* Zeilen der Lauf-Tabellen: kurzer Aufstieg ohne Unschärfe (viele Zeilen, soll leicht bleiben). */
-.pf-motion .pf-runs__row[data-reveal] {
-  filter: none; translate: 0 12px;
-  transition: opacity .7s var(--pf-ease-out) var(--d, 0s), translate .8s var(--pf-ease-out) var(--d, 0s), background-color .2s;
-}
-.pf-motion .pf-runs__row[data-reveal][data-in] { translate: 0 0; }
-/* Erfolgreiche Läufe melden sich beim Erscheinen einmal mit einem Lichtring. */
-.pf-dot { position: relative; }
-.pf-dot--success::after {
-  content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: 0;
-  box-shadow: 0 0 0 1px rgb(var(--pf-t-mint) / .8);
-}
-.pf-motion .pf-runs__row[data-in] .pf-dot--success::after { animation: pf-dot-ring 1.4s var(--pf-ease-out) calc(var(--d, 0s) + .3s) 1 both; }
-@keyframes pf-dot-ring { 0% { opacity: .9; scale: 1; } 100% { opacity: 0; scale: 3.2; } }
-
-/* Vorschau-Tabs: die helle Pille gleitet, der Text folgt kurz danach. */
-.pf-preview-box__tabs { position: relative; isolation: isolate; }
-.pf-preview-box__tabs button { transition: color .3s .08s, background-color .2s; }
-.pf-preview-box__tabs button[aria-selected="true"] { background: none; }
-.pf-preview-box__tabs button[aria-selected="true"]:hover { background: none; }
-.pf-glide--bright { background: var(--pf-bright); box-shadow: 0 6px 20px -8px rgb(var(--pf-t-ice) / .55); }
-/* Neues Panel blendet weich ein und setzt sich, statt hart umzuschalten. */
-.pf-motion .pf-preview-box__stage > [role="tabpanel"]:not([hidden]) { animation: pf-panel-swap .6s var(--pf-ease-out) both; }
-@keyframes pf-panel-swap { from { opacity: 0; scale: 1.015; filter: blur(6px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .pf-glide, .pf-glide[data-ready], .pf-header, .pf-header__progress { transition: none; }
