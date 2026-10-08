@@ -97,13 +97,24 @@ html:not(.pf-motion) .pf-tunnel__hint { display: none; }
   .pf-figures--inline > div { padding: 0 18px; }
 }
 
-html:not(.pf-motion) .pf-tunnel { height: auto; padding: 11vh var(--pf-inset); }
-html:not(.pf-motion) .pf-tunnel__stage { position: static; height: auto; overflow: visible; background: none; }
-html:not(.pf-motion) .pf-tunnel__stage::after, html:not(.pf-motion) .pf-tunnel__space, html:not(.pf-motion) .pf-tunnel__hud { display: none; }
+/* Ohne Bewegung: Kopf und Prompt, darunter acht Seiten in einem geraden Raster, dann Zahlen und Knopf. */
+html:not(.pf-motion) .pf-tunnel { display: flex; flex-direction: column; align-items: center; height: auto; padding: 11vh var(--pf-inset) 4vh; }
+html:not(.pf-motion) .pf-tunnel__stage { display: contents; }
+html:not(.pf-motion) .pf-tunnel__space, html:not(.pf-motion) .pf-tunnel__hud { display: none; }
 html:not(.pf-motion) .pf-tunnel__intro, html:not(.pf-motion) .pf-tunnel__outro { position: static; opacity: 1; visibility: visible; scale: none; padding: 0; }
-html:not(.pf-motion) .pf-tunnel__outro { margin-top: 48px; }
-html:not(.pf-motion) .pf-tunnel__static { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; margin-top: 48px; }
-.pf-tunnel__static a { display: grid; gap: 8px; text-decoration: none; font: 12px var(--font-mono), monospace; color: var(--pf-dim); }
+html:not(.pf-motion) .pf-tunnel__intro::before { display: none; }
+html:not(.pf-motion) .pf-tunnel__intro { order: 1; }
+html:not(.pf-motion) .pf-tunnel__static {
+  order: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 18px;
+  width: min(1100px, 100%); margin-top: 56px;
+}
+html:not(.pf-motion) .pf-tunnel__outro { order: 3; margin-top: 64px; }
+html:not(.pf-motion) .pf-tunnel__outro p { margin: 18px 0 24px; }
+@media (max-width: 900px) {
+  html:not(.pf-motion) .pf-tunnel__static { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  html:not(.pf-motion) .pf-tunnel__static a:nth-child(n + 7) { display: none; }
+}
+.pf-tunnel__static a { display: grid; gap: 8px; text-align: left; text-decoration: none; font: 12px var(--font-mono), monospace; color: var(--pf-dim); }
 .pf-tunnel__static img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--pf-line); }
 
 /* ─── /lab: Kopf mit schräger Bilderwand ───────────────────────────────── */
