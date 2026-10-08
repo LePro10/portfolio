@@ -182,10 +182,15 @@
   .pf-flow__msg, .pf-flow__typing { font-size: 12.5px; }
 }
 
-/* Ohne Bewegung: die drei Stufen untereinander, jede Ebene fertig gezeigt. */
-html:not(.pf-motion) .pf-flow { height: auto; margin-inline: 0; }
-html:not(.pf-motion) .pf-flow__stage { position: static; height: auto; overflow: visible; padding: 0; gap: 40px; }
-html:not(.pf-motion) .pf-flow__steps > li { display: block; opacity: 1; }
+/* Ohne Bewegung: nur die drei Stufen als ruhige Reihe; die Ebenen sind Dekoration. */
+html:not(.pf-motion) .pf-flow { height: auto; margin: 9vh 0 0; }
+html:not(.pf-motion) .pf-flow__stage { position: static; display: block; height: auto; overflow: visible; padding: 0; }
+html:not(.pf-motion) .pf-flow__scene, html:not(.pf-motion) .pf-flow__rail { display: none; }
+html:not(.pf-motion) .pf-flow__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; padding: 0; }
+html:not(.pf-motion) .pf-flow__steps > li { display: block; opacity: 1; padding-top: 22px; border-top: 1px solid var(--pf-line); }
+html:not(.pf-motion) .pf-flow__steps > li::before { display: none; }
 html:not(.pf-motion) .pf-flow__more { grid-template-rows: 1fr; }
-html:not(.pf-motion) .pf-flow__scene { display: grid; gap: 16px; height: auto; perspective: none; }
-html:not(.pf-motion) .pf-flow__layer { --t: 1; position: relative; left: auto; top: auto; margin: 0; width: 100%; }
+html:not(.pf-motion) .pf-tools { margin-top: 12vh; }
+@media (max-width: 900px) {
+  html:not(.pf-motion) .pf-flow__steps { grid-template-columns: 1fr; gap: 28px; }
+}

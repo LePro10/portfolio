@@ -83,6 +83,7 @@
 .pf-figures--inline dt { font: 11px var(--font-mono), monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--pf-dim); }
 .pf-figures--inline dd { margin: 10px 0 0; font-size: clamp(48px, 6vw, 92px); line-height: .9; letter-spacing: -.05em; color: var(--pf-bright); font-variant-numeric: tabular-nums; }
 .pf-tunnel__static { display: none; }
+html:not(.pf-motion) .pf-tunnel__hint { display: none; }
 
 @media (max-width: 700px) {
   .pf-tunnel { height: 480svh; }

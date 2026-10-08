@@ -24,6 +24,7 @@ export function ApproachFlow() {
     // Etwas Vorlauf: die erste Ebene beginnt schon beim Hereinscrollen zu arbeiten.
     const s = detent(p * (N - 1) * 1.0, 0.18);
     const e = 1 - (1 - enter) ** 3;
+    const narrow = innerWidth < 900;
     panels.current.forEach((panel, k) => {
       if (!panel) return;
       const d = k - s;
@@ -31,10 +32,11 @@ export function ApproachFlow() {
       let x = 0, y = 0, z = 0, rx = 8, o = 1;
       if (d > 0) {
         // Kommende Ebenen: dahinter, versetzt nach rechts oben.
-        x = d * 12; y = d * -15; z = d * -170; o = Math.max(0, 1 - d * 0.3);
+        // Schmal: nur die aktive Ebene, sonst überlagert sich zu viel Text.
+        x = d * 12; y = d * -15; z = d * -170; o = Math.max(0, 1 - d * (narrow ? 3 : 0.45));
       } else {
         // Vergangene Ebenen heben ab, zum Betrachter und nach oben, und verblassen.
-        x = d * 30; y = d * 64; z = -d * 260; rx = 8 - d * 14; o = Math.max(0, 1 + d * 1.5);
+        x = d * 30; y = d * 64; z = -d * 260; rx = 8 - d * 14; o = Math.max(0, 1 + d * (narrow ? 3 : 2.2));
       }
       y += (1 - e) * 120;
       panel.style.transform = `translate3d(${x}%, ${y}%, ${z}px) rotateX(${rx}deg) rotateY(${ry}deg)`;

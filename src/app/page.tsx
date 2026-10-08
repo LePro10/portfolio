@@ -112,7 +112,7 @@ export default function HomePage() {
           >
             <span className="index">AI Lab · {stats.runs} sites</span>
             <h2>One prompt.<br /><span className="pf-soft">Every model.</span></h2>
-            <p className="pf-tunnel__lead">I give AI models the same prompt and publish the websites they build, untouched. Scroll to fly through all {stats.runs}.</p>
+            <p className="pf-tunnel__lead">I give AI models the same prompt and publish the websites they build, untouched.<span className="pf-tunnel__hint"> Scroll to fly through all {stats.runs}.</span></p>
           </LabTunnel>
         </section>
 
