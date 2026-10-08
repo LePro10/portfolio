@@ -73,6 +73,7 @@ export function ApproachFlow() {
           ))}
         </ol>
 
+        <span className="pf-swipe" aria-hidden="true"><i>↓</i>Scroll or swipe<i>←</i></span>
         <div className="pf-flow__scene" aria-hidden="true">
           <div className="pf-flow__layer pf-flow__layer--chat" ref={(el) => { panels.current[0] = el; }}>
             <header><i className="pf-flow__logo" />Claude Code<span>~/projects/terminal-grid</span></header>

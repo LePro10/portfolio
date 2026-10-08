@@ -89,6 +89,8 @@ html:not(.pf-motion) .pf-tunnel__hint { display: none; }
   .pf-tunnel { height: 480svh; }
   .pf-tunnel__card { width: 190px; margin: -60px 0 0 -95px; }
   .pf-tunnel__card span { font-size: 10px; }
+  .pf-tunnel__card:nth-child(n + 29) { display: none; }
+  .pf-tunnel__total { display: none; }
   .pf-tunnel__lead { font-size: 15.5px; }
   .pf-tunnel__prompt { margin-top: 24px; padding: 14px 16px; }
   .pf-tunnel__prompt blockquote { font-size: 12.5px; }

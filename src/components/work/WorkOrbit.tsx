@@ -119,6 +119,7 @@ export function WorkOrbit() {
           ))}
         </ol>
 
+        <span className="pf-swipe" aria-hidden="true"><i>↓</i>Scroll or swipe<i>←</i></span>
         <nav className="pf-orbit__nav" aria-label="Projects">
           <span className="pf-orbit__count" aria-hidden="true"><b>{String(active + 1).padStart(2, '0')}</b> / {String(N).padStart(2, '0')}</span>
           <div className="pf-orbit__ticks">

@@ -16,6 +16,8 @@ const GOLDEN = 137.508;
 const GAP = 150;
 const FAR = 2600;
 const NEAR = 560;
+/** So viele Karten zeigt ein Handy (muss zu motion-lab.css passen). */
+const PHONE_CARDS = 28;
 
 /**
  * Flug durch das Lab: jede generierte Seite hängt als Standbild im Raum, auf einer Spirale
@@ -43,10 +45,14 @@ export function LabTunnel({ runs, prompt, children, end }: {
   const [current, setCurrent] = useState(-1);
   const currentRef = useRef(-1);
   const radius = useRef({ x: 520, y: 300 });
+  const last = useRef<number[]>([]);
+  // Handys fliegen durch weniger Karten (die übrigen blendet motion-lab.css aus): gleicher Eindruck, halbe Arbeit pro Bild.
+  const count = useRef(runs.length);
 
   useEffect(() => {
     const size = () => {
       const phone = innerWidth < 700;
+      count.current = phone ? Math.min(runs.length, PHONE_CARDS) : runs.length;
       radius.current = { x: Math.min(innerWidth * (phone ? 0.36 : 0.34), 620), y: innerHeight * (phone ? 0.3 : 0.3) };
       cards.current.forEach((card, i) => {
         if (!card) return;
@@ -64,14 +70,14 @@ export function LabTunnel({ runs, prompt, children, end }: {
   }, [runs.length]);
 
   useScrollStage(track, ({ p }) => {
-    const depth = runs.length * GAP + 700 + NEAR;
+    const depth = count.current * GAP + 700 + NEAR;
     // Erstes Fünftel: Prompt lesen, dann losfliegen; letztes Zehntel: ankommen.
     const fly = Math.max(0, Math.min(1, (p - 0.12) / 0.8));
     const cam = fly * depth;
     world.current?.style.setProperty('transform', `translateZ(${cam.toFixed(1)}px)`);
     let nearest = -1, best = Infinity;
     cards.current.forEach((card, i) => {
-      if (!card) return;
+      if (!card || i >= count.current) return;
       const dz = -(i * GAP + 700) + cam; // < 0: vor der Kamera
       let o = 0;
       if (dz < -FAR) o = 0;
@@ -80,8 +86,12 @@ export function LabTunnel({ runs, prompt, children, end }: {
       else o = Math.max(0, (NEAR - dz) / 260);
       // Solange der Prompt steht, bleiben die Seiten im Hintergrund.
       o *= 0.3 + 0.7 * Math.min(1, fly * 6);
-      card.style.opacity = o.toFixed(3);
-      card.style.visibility = o > 0.01 ? 'visible' : 'hidden';
+      const q = Math.round(o * 50) / 50;
+      if (last.current[i] !== q) {
+        last.current[i] = q;
+        card.style.opacity = String(q);
+        card.style.visibility = q > 0 ? 'visible' : 'hidden';
+      }
       const ahead = -dz;
       if (ahead > 120 && ahead < best) { best = ahead; nearest = i; }
     });
@@ -133,11 +143,12 @@ export function LabTunnel({ runs, prompt, children, end }: {
         </div>
 
         <div className="pf-tunnel__hud" aria-hidden="true" data-on={now ? '' : undefined}>
-          <span className="pf-tunnel__count"><b>{String((current >= 0 ? current : 0) + 1).padStart(2, '0')}</b> / {runs.length}</span>
+          <span className="pf-tunnel__count"><b>{String((current >= 0 ? current : 0) + 1).padStart(2, '0')}</b><span className="pf-tunnel__total"> / {runs.length}</span></span>
           <span className="pf-tunnel__model">{now?.model}</span>
           <span className="pf-tunnel__coll">{now?.collection}</span>
         </div>
 
+        <span className="pf-swipe" aria-hidden="true"><i>↓</i>Scroll or swipe<i>←</i></span>
         <div ref={outro} className="pf-tunnel__outro">{end}</div>
       </div>
 

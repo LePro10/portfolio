@@ -195,3 +195,37 @@ html:not(.pf-motion) .pf-tools { margin-top: 12vh; }
 @media (max-width: 900px) {
   html:not(.pf-motion) .pf-flow__steps { grid-template-columns: 1fr; gap: 28px; }
 }
+
+/* ─── Hinweis in gepinnten Szenen (Work, Approach, Lab) ───────────────────
+   Steht am Anfang jeder Szene und verschwindet, sobald sie läuft (--stage-p aus useScrollStage). */
+.pf-swipe {
+  position: absolute; left: 50%; bottom: 3.5svh; z-index: 3; translate: -50% 0;
+  display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; pointer-events: none;
+  font: 11px var(--font-mono), monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--pf-fg);
+  background: rgb(12 13 17 / .75); border: 1px solid var(--pf-glass-line);
+  opacity: clamp(0, calc(1 - var(--stage-p, 0) * 25), 1); transition: opacity .3s;
+}
+.pf-swipe i { font-style: normal; color: rgb(var(--pf-t-mint)); animation: pf-swipe-y 1.6s var(--pf-ease) infinite; }
+.pf-swipe i + i { animation-name: pf-swipe-x; }
+@keyframes pf-swipe-y { 50% { translate: 0 3px; } }
+@keyframes pf-swipe-x { 50% { translate: -3px 0; } }
+html:not(.pf-motion) .pf-swipe { display: none; }
+/* Work: unten steht der Projekttext, der Hinweis rutscht darüber. */
+.pf-orbit .pf-swipe { bottom: auto; top: 13svh; }
+@media (max-width: 700px) { .pf-orbit .pf-swipe { top: auto; bottom: 34svh; } }
+/* Wischen quer gehört der Szene, senkrecht bleibt Seiten-Scroll. */
+.pf-orbit__stage, .pf-flow__stage, .pf-tunnel__stage { touch-action: pan-y; }
+
+/* ─── Handy: dieselben Szenen, weniger teure Effekte ──────────────────────
+   Spiegelung, grosse Weichzeichner und Glas-Hintergründe kosten auf Handys am meisten. */
+@media (max-width: 700px) {
+  .pf-orbit__card { -webkit-box-reflect: none; box-shadow: 0 20px 40px -24px rgb(0 0 0 / .9); }
+  .pf-orbit__card[data-front] { box-shadow: 0 0 0 1px rgb(var(--hue) / .15), 0 24px 60px -30px rgb(var(--hue) / .5); }
+  .pf-orbit__stage::before { filter: none; opacity: 1; background: radial-gradient(closest-side, rgb(var(--hue) / .22), transparent); }
+  .pf-orbit__stage::after { display: none; }
+  .pf-orbit__item > *, .pf-orbit__item[data-active] > * { filter: none; }
+  .pf-tunnel__card img { box-shadow: none; }
+  .pf-tunnel__card span { display: none; }
+  .pf-tunnel__hud, .pf-tunnel__prompt, .pf-swipe { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(12 13 17 / .92); }
+  .pf-flow__layer { box-shadow: 0 24px 50px -30px rgb(0 0 0 / .95); }
+}
