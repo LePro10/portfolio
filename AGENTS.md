@@ -46,7 +46,7 @@ Agents committen, **pushen nicht**. Ein Push auf `main` ist ein Deploy
 (Container holt ihn binnen 2 Minuten). Betrieb: `deploy/README.md`.
 
 Infrastruktur: Leandros Proxmox ist `192.168.30.150` (Node `server`, Portfolio = CT 120,
-`192.168.30.64`). `192.168.30.50` samt Edge `.56` gehört nicht Leandro — dort nichts ändern.
+`192.168.30.92`). `192.168.30.50` samt Edge `.56` gehört nicht Leandro — dort nichts ändern.
 
 Dauerhafte Arbeitsregeln, die Leandro nebenbei sagt, gehören noch in derselben
 Session in diese Datei — kurz, im Imperativ.

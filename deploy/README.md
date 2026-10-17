@@ -6,7 +6,7 @@ Node-Prozess: Caddy liefert Dateien aus, ein systemd-Timer baut neue Commits.
 ```text
 Browser
   └─ Sunrise-Box (80/443) → Edge 192.168.30.56 (Nginx Proxy Manager, TLS)
-       ├─ neuralhub.dev, www.neuralhub.dev → CT 120 192.168.30.64:80 (dieses Repo)
+       ├─ neuralhub.dev, www.neuralhub.dev, luna.neuralhub.dev → Portfolio-Container 192.168.30.92:80 (dieses Repo)
        └─ dashboard.neuralhub.dev          → oc 192.168.30.91:80 (Repo projectWebsite)
 ```
 
@@ -51,10 +51,11 @@ Login hat. Zwei getrennte Proxy-Hosts, jeder mit eigenem Let's-Encrypt-Zertifika
 
 | Domains | Ziel |
 |---|---|
-| `neuralhub.dev`, `www.neuralhub.dev` | `http://192.168.30.64:80` |
+| `neuralhub.dev`, `www.neuralhub.dev` | `http://192.168.30.92:80` |
+| `luna.neuralhub.dev` | `http://192.168.30.92:80` (Caddy wählt per Host die Landingpage aus `LePro10/luna`) |
 | `dashboard.neuralhub.dev` | `http://192.168.30.91:80` |
 
-Vorher im LAN prüfen: `curl -H 'Host: neuralhub.dev' http://192.168.30.64/lab`.
+Vorher im LAN prüfen: `curl -H 'Host: neuralhub.dev' http://192.168.30.92/lab`.
 
 ## Was Caddy zusätzlich macht
 

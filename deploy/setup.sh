@@ -39,7 +39,7 @@ echo "node $(node -v), caddy $(caddy version | cut -d' ' -f1)"
 
 echo "── Benutzer und Repo"
 id portfolio >/dev/null 2>&1 || useradd --system --home-dir "$BASE" --shell /usr/sbin/nologin portfolio
-install -d -o portfolio -g portfolio -m 755 "$BASE" "$BASE/releases"
+install -d -o portfolio -g portfolio -m 755 "$BASE" "$BASE/releases" "$BASE/luna"
 if [[ ! -d $BASE/repo/.git ]]; then
   runuser -u portfolio -- git clone --quiet --no-checkout "$REPO_URL" "$BASE/repo"
 fi

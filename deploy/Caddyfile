@@ -9,6 +9,26 @@
 	admin off
 }
 
+# ── Landingpage luna.neuralhub.dev ─────────────────────────────────────────
+# Statisch aus LePro10/luna (site/), von deploy/update.sh nach /opt/portfolio/luna/current gelegt.
+http://luna.neuralhub.dev {
+	root * /opt/portfolio/luna/current
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	handle /health {
+		respond "ok" 200
+	}
+
+	try_files {path} {path}/index.html
+	file_server
+}
+
 :80 {
 	root * /opt/portfolio/current
 	encode zstd gzip
