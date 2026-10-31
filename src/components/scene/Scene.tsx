@@ -81,6 +81,7 @@ export function Scene({onError}:{onError:()=>void}) {
   const mobile=size.width<700;
   // The mobile canvas height is locked in CSS; track its actual dimensions.
   const stableViewport=useRef({width:size.width,height:size.height});
+  const mobileRef=useRef(mobile);useEffect(()=>{mobileRef.current=mobile},[mobile]);
   const [land,setLand]=useState<Land|null>(null);
   const mountain=useMemo(()=>mountainGeometry(mobile),[mobile]);
   const earth=useMemo(()=>land?earthGeometry(land,mobile):null,[land,mobile]);
@@ -110,7 +111,7 @@ export function Scene({onError}:{onError:()=>void}) {
   },[camera,size.width,size.height,gl,uniforms,mobile]);
   useEffect(()=>{
     let lastY=window.scrollY,lastTime=performance.now(),lastPointer=performance.now();
-    const scroll=()=>{const now=performance.now(),dt=Math.max(16,now-lastTime);input.current.wind=THREE.MathUtils.clamp((window.scrollY-lastY)/dt*.7,-3.5,3.5);lastY=window.scrollY;lastTime=now;const track=document.querySelector<HTMLElement>('.scene-track');input.current.scroll=window.scrollY/Math.max(1,track?track.offsetHeight-window.innerHeight*2:document.documentElement.scrollHeight-window.innerHeight);if(motion.current.touch){motion.current.lastTouch=now;input.current.active=1}};
+    const scroll=()=>{const now=performance.now(),dt=Math.max(16,now-lastTime);input.current.wind=THREE.MathUtils.clamp((window.scrollY-lastY)/dt*.7,-3.5,3.5);lastY=window.scrollY;lastTime=now;const track=document.querySelector<HTMLElement>('.scene-track');input.current.scroll=window.scrollY/Math.max(1,track?track.offsetHeight-(mobileRef.current?stableViewport.current.height:window.innerHeight)*2:document.documentElement.scrollHeight-window.innerHeight);if(motion.current.touch){motion.current.lastTouch=now;input.current.active=1}};
     const position=(clientX:number,clientY:number)=>{const now=performance.now(),dt=Math.max(16,now-lastPointer);const rect=gl.domElement.getBoundingClientRect();const x=(clientX-rect.left)/Math.max(1,rect.width)*2-1,y=1-(clientY-rect.top)/Math.max(1,rect.height)*2;const old=input.current.pointer;if(old.x<2)input.current.velocity.set(THREE.MathUtils.clamp((x-old.x)*100/dt,-2,2),THREE.MathUtils.clamp((y-old.y)*100/dt,-2,2));old.set(x,y);input.current.active=1;lastPointer=now;};
     const pointer=(event:PointerEvent)=>{if(event.pointerType==='touch')return;motion.current.touch=false;position(event.clientX,event.clientY)};
     // Touch events keep arriving after the browser cancels pointer events for native scrolling.

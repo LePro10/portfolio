@@ -14,6 +14,26 @@ export interface StageFrame {
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
 /**
+ * Stabile Bildschirmhöhe: so hoch wie 100svh (Adressleiste eingeblendet). `innerHeight` springt
+ * auf dem Handy, sobald iOS/Android die Adressleiste ein- oder ausblendet — die Track-Höhen
+ * (svh) aber nicht. Mit `innerHeight` würde der Fortschritt dabei mitten im Scrollen springen.
+ * Ein unsichtbares 100svh-Element liefert das Mass; es wird nur bei Breitenänderung neu gelesen.
+ */
+function createViewport() {
+  const probe = document.createElement('div');
+  probe.setAttribute('aria-hidden', 'true');
+  probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+  document.body.appendChild(probe);
+  let width = -1, height = innerHeight;
+  const read = () => {
+    // Nur Höhenänderungen (Adressleiste) ignorieren; Drehen oder Fensterbreite liest neu.
+    if (innerWidth !== width) { width = innerWidth; height = probe.offsetHeight || innerHeight; }
+    return height;
+  };
+  return { read, dispose: () => probe.remove() };
+}
+
+/**
  * Scroll-Motor für gepinnte Szenen: `track` ist ein hoher Block, in dem eine Bühne per
  * position: sticky steht. Pro Bild bekommt `onFrame` den Fortschritt — weich nachgezogen,
  * damit die Szene Masse hat statt am Mausrad zu kleben. Schreibt nichts in React-State;
@@ -28,11 +48,17 @@ export function useScrollStage(track: RefObject<HTMLElement | null>, onFrame: (f
     const el = track.current;
     if (!el || !document.documentElement.classList.contains('pf-motion')) return;
     const state = { p: -1, enter: -1, frame: 0, near: false };
+    const touch = matchMedia('(pointer: coarse)').matches;
+    // Auf dem Handy folgt die Szene dem Finger fast direkt: das System-Momentum glättet schon.
+    const k0 = touch ? Math.max(smooth, 0.4) : smooth;
+    const vp = createViewport();
+    // Am Desktop ändert sich die Höhe nur durch Fenstergrösse: dort immer live lesen.
+    const vh = () => (touch ? vp.read() : innerHeight);
 
     const target = () => {
       const r = el.getBoundingClientRect();
-      const run = r.height - innerHeight;
-      return { p: run > 0 ? clamp(-r.top / run) : 0, enter: clamp(1 - r.top / innerHeight) };
+      const run = r.height - vh();
+      return { p: run > 0 ? clamp(-r.top / run) : 0, enter: clamp(1 - r.top / vh()) };
     };
 
     const tick = () => {
@@ -40,7 +66,7 @@ export function useScrollStage(track: RefObject<HTMLElement | null>, onFrame: (f
       const t = target();
       // Erster Aufruf oder Sprung (Anker, Ende-Taste): direkt hin statt quer durch die Szene zu fliegen.
       const jump = state.p < 0 || Math.abs(t.p - state.p) > 0.5;
-      const k = jump ? 1 : smooth;
+      const k = jump ? 1 : k0;
       const before = state.p < 0 ? t.p : state.p;
       state.p = before + (t.p - before) * k;
       state.enter = state.enter < 0 || jump ? t.enter : state.enter + (t.enter - state.enter) * Math.min(1, k * 1.6);
@@ -60,36 +86,23 @@ export function useScrollStage(track: RefObject<HTMLElement | null>, onFrame: (f
     }, { rootMargin: '100% 0px 100% 0px' });
     io.observe(el);
 
-    // Querbewegung treibt die Szene genauso: Trackpad seitwärts oder auf dem Handy wischen.
-    // Wer nicht merkt, dass man hier nach unten scrollt, kommt so auch weiter (und zurück).
+    // Querbewegung treibt die Szene genauso: Trackpad seitwärts. Auf Touch-Geräten gibt es
+    // bewusst keinen Wisch-Hijack: ein non-passive touchmove kämpft gegen das native Momentum
+    // und blockiert flüssiges Scrollen; Hochwischen scrollt die Szene ohnehin.
     const inStage = () => { const r = el.getBoundingClientRect(); return r.top <= 1 && r.bottom >= innerHeight - 1; };
     const wheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !inStage()) return;
       e.preventDefault();
       scrollBy(0, e.deltaX);
     };
-    let tx = 0, ty = 0, horizontal: boolean | null = null;
-    const touchStart = (e: TouchEvent) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; horizontal = null; };
-    const touchMove = (e: TouchEvent) => {
-      const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
-      if (horizontal === null && Math.abs(dx) + Math.abs(dy) > 8) horizontal = Math.abs(dx) > Math.abs(dy) * 1.2;
-      if (!horizontal || !inStage()) return;
-      e.preventDefault();
-      // Nach links wischen = weiter, wie beim Blättern.
-      scrollBy(0, -dx * 2.2);
-      tx = e.touches[0].clientX;
-    };
     el.addEventListener('wheel', wheel, { passive: false });
-    el.addEventListener('touchstart', touchStart, { passive: true });
-    el.addEventListener('touchmove', touchMove, { passive: false });
     addEventListener('scroll', kick, { passive: true });
     addEventListener('resize', kick);
     return () => {
       io.disconnect();
       cancelAnimationFrame(state.frame);
       el.removeEventListener('wheel', wheel);
-      el.removeEventListener('touchstart', touchStart);
-      el.removeEventListener('touchmove', touchMove);
+      vp.dispose();
       removeEventListener('scroll', kick);
       removeEventListener('resize', kick);
     };

@@ -125,8 +125,22 @@
 @media (max-width: 700px) {
   .pf-signoff { padding-top: 10vh; }
   .pf-signoff__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pf-signoff__mark { font-size: 13.4vw; margin: 7vh 0 3vh; text-align: left; }
-  .pf-signoff .pf-footer { flex-direction: column; align-items: flex-start; gap: 12px; }
+  /* Wortmarke füllt die Inhaltsbreite genau: cqw bezieht sich auf den Footer (container-type). */
+  .pf-signoff { container-type: inline-size; }
+  .pf-signoff__mark { font-size: 16.1cqw; margin: 7vh 0 3vh; text-align: left; }
+  .pf-signoff .pf-footer { flex-direction: column; align-items: flex-start; gap: 4px; }
+  /* Tap-Ziele ≥ 40 px, ohne das Raster aufzublähen. */
+  .pf-signoff__cols ul { gap: 0; }
+  .pf-signoff__cols a { display: inline-block; padding-block: 9px; }
+  .pf-signoff__mail { display: inline-block; padding-block: 11px; }
+  .pf-signoff .pf-footer > span { padding-block: 4px; }
+  .pf-signoff .pf-footer .pf-top { min-height: 44px; }
+}
+/* Unten sicher vor dem Home-Indikator (viewport-fit=cover). */
+.pf-site-footer.pf-signoff {
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(var(--pf-inset), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--pf-inset), env(safe-area-inset-right, 0px));
 }
 
 /* ─── Services ─────────────────────────────────────────────────────────── */

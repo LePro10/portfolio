@@ -19,7 +19,7 @@ export default function SceneCanvas({ running, onError }: { running: boolean; on
       <Canvas
         frameloop={running ? 'always' : 'never'}
         camera={{ fov: 48, near: 0.1, far: 100 }}
-        dpr={[1, 1.75]}
+        dpr={[1, matchMedia('(pointer: coarse)').matches ? 1.4 : 1.75]}
         gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
         fallback={FALLBACK}
       >

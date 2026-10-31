@@ -245,7 +245,7 @@ a { color: inherit; }
 .about-stats dt { font: 11px var(--font-mono), monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--pf-dim); }
 .about-stats dd { margin: 6px 0 0; font-size: clamp(30px, 2.8vw, 44px); line-height: 1; letter-spacing: -.04em; color: var(--pf-bright); }
 /* Werte steigen nacheinander auf, sobald die Erde steht. */
-.about-stats > div { opacity: calc(var(--earth-label) * 3 - var(--i, 0)); translate: 0 calc((1 - var(--earth-label)) * 18px); }
+.about-stats > div { opacity: calc(var(--earth-label) * 4 - var(--i, 0) * .8); translate: 0 calc((1 - var(--earth-label)) * 18px); }
 .about-stats > div:nth-child(2) { --i: 1; }
 .about-stats > div:nth-child(3) { --i: 2; }
 
