@@ -74,23 +74,40 @@
 .pf-tunnel__model { font-size: 15px; color: var(--pf-bright); }
 .pf-tunnel__coll { font: 11px var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--pf-dim); }
 
-.pf-tunnel__outro { opacity: var(--o, 0); visibility: hidden; }
+.pf-tunnel__outro { opacity: var(--o, 0); visibility: hidden; padding-block: 96px 56px; gap: 0; }
 .pf-tunnel__outro > * { pointer-events: auto; }
 .pf-tunnel__outro p { margin: 22px 0 28px; font-size: 17px; color: var(--pf-fg); }
 .pf-figures--inline { display: flex; gap: 0; margin: 0; }
 .pf-figures--inline > div { padding: 0 34px; text-align: center; }
 .pf-figures--inline > div + div { border-left: 1px solid var(--pf-line); }
 .pf-figures--inline dt { font: 11px var(--font-mono), monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--pf-dim); }
-.pf-figures--inline dd { margin: 10px 0 0; font-size: clamp(48px, 6vw, 92px); line-height: .9; letter-spacing: -.05em; color: var(--pf-bright); font-variant-numeric: tabular-nums; }
+.pf-figures--inline dd { margin: 10px 0 0; font-size: clamp(40px, min(6vw, 10svh), 92px); line-height: .95; letter-spacing: -.05em; color: var(--pf-bright); font-variant-numeric: tabular-nums; }
+/* Zufall: kleiner Geisterknopf, ordnet sich neben den Hauptknöpfen unter. */
+.pf-surprise {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 0 20px; border-radius: 999px;
+  font: 500 14px/1 var(--font-sans), sans-serif; color: var(--pf-bright); text-decoration: none;
+  background: rgb(255 255 255 / .05); border: 1px solid var(--pf-glass-line); transition: background-color .25s, border-color .25s;
+}
+.pf-surprise svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.pf-surprise circle { fill: currentColor; stroke: none; }
+.pf-surprise:hover, .pf-surprise:focus-visible { background: rgb(255 255 255 / .11); border-color: rgb(var(--pf-t-ice) / .5); }
+.pf-motion .pf-surprise:hover svg { rotate: 90deg; }
+.pf-surprise svg { transition: rotate .5s var(--pf-ease-out); }
+.pf-surprise--outro { margin-top: 14px; }
+.pf-surprise--hero { margin-top: 32px; }
 .pf-tunnel__static { display: none; }
 html:not(.pf-motion) .pf-tunnel__hint { display: none; }
 
 @media (max-width: 700px) {
   .pf-tunnel { height: 480svh; }
-  .pf-tunnel__card { width: 190px; margin: -60px 0 0 -95px; }
-  .pf-tunnel__card span { font-size: 10px; }
-  .pf-tunnel__card:nth-child(n + 29) { display: none; }
+  /* Handy: wenige, mittige Karten; den Namen nennt die Anzeige unten, nicht ein Etikett an der Karte. */
+  .pf-tunnel__card { width: 230px; margin: -72px 0 0 -115px; }
+  .pf-tunnel__card span { display: none; }
+  .pf-tunnel__card:nth-child(n + 21) { display: none; }
   .pf-tunnel__total { display: none; }
+  .pf-tunnel__hud { bottom: 9svh; padding: 12px 20px; }
+  .pf-tunnel__model { font-size: 18px; }
+  .pf-tunnel__outro p { margin: 16px 0 22px; font-size: 16px; }
   .pf-tunnel__lead { font-size: 15.5px; }
   .pf-tunnel__prompt { margin-top: 24px; padding: 14px 16px; }
   .pf-tunnel__prompt blockquote { font-size: 12.5px; }
@@ -133,6 +150,9 @@ html:not(.pf-motion) .pf-tunnel__outro p { margin: 18px 0 24px; }
     linear-gradient(180deg, var(--pf-bg), transparent 25%);
 }
 .pf-labhero__copy { position: relative; max-width: 640px; }
+/* Eigener Auftritt statt data-reveal: der Kopf ist das Erste, was man sieht, und darf nie auf einen Beobachter warten. */
+.pf-motion .pf-labhero__copy { animation: pf-hero-in .9s var(--pf-ease-out) .05s both; }
+@keyframes pf-hero-in { from { opacity: 0; translate: 0 22px; } }
 .pf-labhero h1 { font-size: clamp(46px, 6.4vw, 104px); line-height: 1; color: var(--pf-bright); }
 .pf-labhero p { max-width: 50ch; margin: 28px 0 0; font-size: 18px; line-height: 1.65; color: var(--pf-fg); }
 .pf-labhero__stats { display: flex; gap: 40px; margin: 40px 0 0; }
@@ -281,9 +301,11 @@ html:not(.pf-motion) .pf-tunnel__outro p { margin: 18px 0 24px; }
   .pf-wall__row img { width: 200px; }
   .pf-gallery__bar { border-radius: 22px; margin-inline: -8px; padding: 8px; top: 72px; }
   .pf-gallery__filters { flex: 1; justify-content: space-between; }
-  .pf-gallery__filters button { padding: 9px 12px; }
-  .pf-gallery__search { flex: 1; }
-  .pf-gallery__search input { width: 100%; }
+  .pf-gallery__filters button { align-items: center; justify-content: center; min-height: 40px; padding: 0 12px; }
+  .pf-gallery__search { flex: 1 1 100%; height: 44px; }
+  /* 16 px: kleiner zoomt iOS beim Fokus die Seite heran. */
+  .pf-gallery__search input { width: 100%; height: 100%; font-size: 16px; }
+  .pf-viewer__actions button { min-height: 40px; }
   .pf-gallery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
   .pf-site { gap: 9px; }
   .pf-site__model { font-size: 14px; }

@@ -26,6 +26,12 @@ describe("parseRun", () => {
     if (!r.ok) expect(r.errors).toHaveLength(2);
   });
 
+  it("takes optional screenshot hints within bounds", () => {
+    expect(parseRun({ model: "x", stack: "react-vite", shotWait: 9000, shotScroll: 800 }).ok).toBe(true);
+    expect(parseRun({ model: "x", stack: "react-vite", shotWait: -1 }).ok).toBe(false);
+    expect(parseRun({ model: "x", stack: "react-vite", shotScroll: "800" }).ok).toBe(false);
+  });
+
   it("no longer knows run statuses: only working sites are in the lab", () => {
     expect(parseRun({ model: "x", status: "failed", stack: "react-vite" })).toEqual({ ok: false, errors: ['unbekanntes Feld "status"'] });
   });

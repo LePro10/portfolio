@@ -30,7 +30,14 @@ export interface RunManifest {
   note?: string;
   /** Gesetzt = erscheint als Live-Vorschau oben im Lab. Wert ist der Seitentitel. */
   featured?: string;
+  /** Wartezeit in ms vor dem Standbild, für Seiten mit langem Intro (Standard: 4500). */
+  shotWait?: number;
+  /** Scrollposition in px für das Standbild, wenn der erste Bildschirm leer oder uninteressant ist. */
+  shotScroll?: number;
 }
+
+export const SHOT_WAIT_MAX = 30000;
+export const SHOT_SCROLL_MAX = 20000;
 
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -67,12 +74,16 @@ export function parseCollection(raw: unknown): Check<CollectionManifest> {
 
 export function parseRun(raw: unknown): Check<RunManifest> {
   if (!isRecord(raw)) return { ok: false, errors: ["run.json muss ein Objekt sein"] };
-  const errors = unknownKeys(raw, ["model", "stack", "date", "note", "featured"]);
+  const errors = unknownKeys(raw, ["model", "stack", "date", "note", "featured", "shotWait", "shotScroll"]);
   nonEmptyString(raw, "model", errors);
   if (!RUN_STACKS.includes(raw.stack as RunStack)) errors.push(`"stack" muss eines von ${RUN_STACKS.join(", ")} sein`);
   if (raw.date !== undefined && (typeof raw.date !== "string" || !DATE_RE.test(raw.date))) errors.push(`"date" muss YYYY-MM-DD sein`);
   nonEmptyString(raw, "note", errors, true);
   nonEmptyString(raw, "featured", errors, true);
+  for (const [key, max] of [["shotWait", SHOT_WAIT_MAX], ["shotScroll", SHOT_SCROLL_MAX]] as const) {
+    const v = raw[key];
+    if (v !== undefined && (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > max)) errors.push(`"${key}" muss eine ganze Zahl von 0 bis ${max} sein`);
+  }
   return errors.length ? { ok: false, errors } : { ok: true, value: raw as unknown as RunManifest };
 }
 

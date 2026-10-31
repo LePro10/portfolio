@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useScrollStage } from '@/components/motion/useScrollStage';
+import { SurpriseButton } from '@/components/lab/SurpriseButton';
 
 export interface TunnelRun {
   key: string;
@@ -16,8 +17,8 @@ const GOLDEN = 137.508;
 const GAP = 150;
 const FAR = 2600;
 const NEAR = 560;
-/** So viele Karten zeigt ein Handy (muss zu motion-lab.css passen). */
-const PHONE_CARDS = 28;
+/** Handy: weniger Karten, weiter auseinander und nur ein kurzes Stück Tiefe sichtbar — so stehen nie mehr als ~5 im Bild. */
+const PHONE = { cards: 20, gap: 270, far: 1500, near: 300 };
 
 /**
  * Flug durch das Lab: jede generierte Seite hängt als Standbild im Raum, auf einer Spirale
@@ -48,12 +49,15 @@ export function LabTunnel({ runs, prompt, children, end }: {
   const last = useRef<number[]>([]);
   // Handys fliegen durch weniger Karten (die übrigen blendet motion-lab.css aus): gleicher Eindruck, halbe Arbeit pro Bild.
   const count = useRef(runs.length);
+  const depth = useRef({ gap: GAP, far: FAR, near: NEAR });
 
   useEffect(() => {
     const size = () => {
       const phone = innerWidth < 700;
-      count.current = phone ? Math.min(runs.length, PHONE_CARDS) : runs.length;
-      radius.current = { x: Math.min(innerWidth * (phone ? 0.36 : 0.34), 620), y: innerHeight * (phone ? 0.3 : 0.3) };
+      count.current = phone ? Math.min(runs.length, PHONE.cards) : runs.length;
+      depth.current = phone ? { gap: PHONE.gap, far: PHONE.far, near: PHONE.near } : { gap: GAP, far: FAR, near: NEAR };
+      // Handy: schmale Spirale um die Mitte, die Karten bleiben im Bild und überlappen kaum seitlich.
+      radius.current = phone ? { x: innerWidth * 0.17, y: innerHeight * 0.2 } : { x: Math.min(innerWidth * 0.34, 620), y: innerHeight * 0.3 };
       cards.current.forEach((card, i) => {
         if (!card) return;
         const a = (i * GOLDEN * Math.PI) / 180;
@@ -61,7 +65,7 @@ export function LabTunnel({ runs, prompt, children, end }: {
         const r = 1 + (((i * 7) % 5) - 2) * 0.07;
         card.style.setProperty('--x', `${(Math.cos(a) * radius.current.x * r).toFixed(1)}px`);
         card.style.setProperty('--y', `${(Math.sin(a) * radius.current.y * r).toFixed(1)}px`);
-        card.style.setProperty('--z', `${-(i * GAP + 700)}px`);
+        card.style.setProperty('--z', `${-(i * depth.current.gap + 700)}px`);
       });
     };
     size();
@@ -70,20 +74,22 @@ export function LabTunnel({ runs, prompt, children, end }: {
   }, [runs.length]);
 
   useScrollStage(track, ({ p }) => {
-    const depth = count.current * GAP + 700 + NEAR;
+    const { gap, far, near } = depth.current;
+    const total = count.current * gap + 700 + near;
     // Erstes Fünftel: Prompt lesen, dann losfliegen; letztes Zehntel: ankommen.
     const fly = Math.max(0, Math.min(1, (p - 0.12) / 0.8));
-    const cam = fly * depth;
+    const cam = fly * total;
     world.current?.style.setProperty('transform', `translateZ(${cam.toFixed(1)}px)`);
+    const fade = Math.min(900, far / 2);
     let nearest = -1, best = Infinity;
     cards.current.forEach((card, i) => {
       if (!card || i >= count.current) return;
-      const dz = -(i * GAP + 700) + cam; // < 0: vor der Kamera
+      const dz = -(i * gap + 700) + cam; // < 0: vor der Kamera
       let o = 0;
-      if (dz < -FAR) o = 0;
-      else if (dz < -FAR + 900) o = (dz + FAR) / 900;
-      else if (dz < NEAR - 260) o = 1;
-      else o = Math.max(0, (NEAR - dz) / 260);
+      if (dz < -far) o = 0;
+      else if (dz < -far + fade) o = (dz + far) / fade;
+      else if (dz < near - 260) o = 1;
+      else o = Math.max(0, (near - dz) / 260);
       // Solange der Prompt steht, bleiben die Seiten im Hintergrund.
       o *= 0.3 + 0.7 * Math.min(1, fly * 6);
       const q = Math.round(o * 50) / 50;
@@ -149,7 +155,10 @@ export function LabTunnel({ runs, prompt, children, end }: {
         </div>
 
         <span className="pf-swipe" aria-hidden="true"><i>↓</i>Scroll or swipe<i>←</i></span>
-        <div ref={outro} className="pf-tunnel__outro">{end}</div>
+        <div ref={outro} className="pf-tunnel__outro">
+          {end}
+          <SurpriseButton hrefs={runs.map((r) => r.href)} className="pf-surprise--outro" />
+        </div>
       </div>
 
       {/* Ohne Bewegung: ruhiges Raster statt Flug. */}

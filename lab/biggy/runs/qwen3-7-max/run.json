@@ -1,4 +1,5 @@
 {
   "model": "Qwen 3.7 Max",
-  "stack": "react-vite"
+  "stack": "react-vite",
+  "shotWait": 12000
 }

@@ -1,4 +1,5 @@
 {
   "model": "Gemma 4 26B",
-  "stack": "next-static"
+  "stack": "next-static",
+  "shotWait": 12000
 }
