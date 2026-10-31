@@ -5,8 +5,11 @@ export const profile = {
   age: 16,
   /** Öffentliche Repos von LePro10 (gh api users/LePro10 → public_repos, Stand 2026-10-31). Mit privaten: 40. */
   repos: 23,
-  /** Verschiedene Hauptsprachen der 23 öffentlichen Repos (HTML, TypeScript, CSS, Java, JavaScript). Mit privaten: 9. */
-  languages: 5,
+  /**
+   * Programmiersprachen = Hauptsprachen aller eigenen Repos inkl. privater laut GitHub, ohne
+   * Auszeichnung (HTML, CSS): TypeScript, JavaScript, C#, PHP, Python, Dart, Java. Stand 2026-10-31.
+   */
+  languages: 7,
   location: 'Switzerland',
   github: 'https://github.com/LePro10',
   email: 'contact@neuralhub.dev',

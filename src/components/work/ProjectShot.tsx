@@ -12,6 +12,8 @@ export function ProjectShot({ project: p, decorative = false }: { project: Proje
   return (
     <figure className="pf-shot">
       <div className="pf-shot__bar" aria-hidden="true"><i /><i /><i /></div>
+      {/* Statischer Export ohne Bild-Optimierer: Bilder liegen schon fertig verkleinert in public/work/. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={img.src} alt={decorative ? '' : img.alt} width={img.width} height={img.height} loading="lazy" decoding="async" draggable={false} />
       {img.caption && <figcaption>{img.caption}</figcaption>}
     </figure>

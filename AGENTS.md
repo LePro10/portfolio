@@ -35,6 +35,9 @@ Keine Weiterleitung aufs Dashboard: `dashboard.neuralhub.dev` routet die Edge di
 - Keine neuen Dependencies ohne Grund. pnpm.
 - Keine Erfolgsmeldung ohne Prüfung. Visuelle Änderungen lokal ansehen,
   Desktop und ~390 px breit.
+- Playwright-WebKit (headless) plättet 3D-Transforms (`preserve-3d`, z. B. der Work-Ring) —
+  gequetschte oder gespiegelte Karten dort sind kein Seitenfehler. 3D in Chromium oder auf
+  einem echten Gerät beurteilen.
 
 ## Prüfen und liefern
 

@@ -83,10 +83,29 @@ export function rewriteViteBase(content: string, prefix: string): string {
   return content.replace(/return(\s*)(["'`])\/\2\+/g, `return$1$2${prefix}$2+`);
 }
 
+/**
+ * Lab-Seiten laufen in einer undurchsichtigen Origin (CSP sandbox ohne allow-same-origin).
+ * Dort wirft schon das Lesen von localStorage/sessionStorage einen SecurityError — Next.js-
+ * und andere Apps stürzen dann ganz ab („Application error“). Dieses Skript ersetzt nur in
+ * diesem Fall beide durch einen flüchtigen Speicher im Arbeitsspeicher. Am Code des Modells
+ * ändert sich nichts; die Seite verhält sich wie in einem privaten Fenster.
+ */
+export const STORAGE_SHIM =
+  '<script data-lab-storage>(function(){["localStorage","sessionStorage"].forEach(function(k){try{window[k].getItem("_");return}catch(e){}' +
+  'var m=new Map(),s={getItem:function(x){x=String(x);return m.has(x)?m.get(x):null},setItem:function(x,v){m.set(String(x),String(v))},' +
+  'removeItem:function(x){m.delete(String(x))},clear:function(){m.clear()},key:function(i){return Array.from(m.keys())[i]||null},' +
+  'get length(){return m.size}};try{Object.defineProperty(window,k,{value:s,configurable:true})}catch(e){}})})();</script>';
+
+/** Setzt STORAGE_SHIM als erstes Skript in den <head> — einmal, und nur wenn es einen <head> gibt. */
+export function injectStorageShim(html: string): string {
+  if (html.includes("data-lab-storage")) return html;
+  return html.replace(/<head(\s[^>]*)?>/i, (tag) => tag + STORAGE_SHIM);
+}
+
 /** @param files alle Dateien des Artefakts, relativ und mit "/" getrennt */
 export function rewriteFile(content: string, extension: string, prefix: string, files: ReadonlySet<string> = new Set()): string {
   let out: string;
-  if (extension === ".html") out = rewriteHtml(content, prefix);
+  if (extension === ".html") out = injectStorageShim(rewriteHtml(content, prefix));
   else if (extension === ".css") out = rewriteCss(content, prefix);
   else out = rewriteScript(content, prefix, extension);
   if (extension === ".js" || extension === ".mjs") out = rewriteViteBase(out, prefix);

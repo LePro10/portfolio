@@ -60,8 +60,8 @@ export default function HomePage() {
           </section>
           <dl className="about-stats earth-stats">
             <div><dt>Age</dt><dd data-earth-count={profile.age}>{profile.age}</dd></div>
-            <div><dt>Repositories</dt><dd data-earth-count={19}>19</dd></div>
-            <div><dt>Languages</dt><dd data-earth-count={6}>6</dd></div>
+            <div><dt>Public repos</dt><dd data-earth-count={profile.repos}>{profile.repos}</dd></div>
+            <div><dt>Languages</dt><dd data-earth-count={profile.languages}>{profile.languages}</dd></div>
           </dl>
           <div className="footer" aria-hidden="true">
             <div className="instruction"><span className="mountain-instruction">MOVE TO LIGHT THE RIDGE</span><span className="earth-instruction">MOVE TO ILLUMINATE</span><span className="touch-instruction">TOUCH TO INTERACT</span></div>

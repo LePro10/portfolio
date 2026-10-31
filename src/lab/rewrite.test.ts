@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rewriteFile, rewriteKnownDirs, rewriteKnownPaths, rewriteViteBase } from "./rewrite";
+import { STORAGE_SHIM, rewriteFile, rewriteKnownDirs, rewriteKnownPaths, rewriteViteBase } from "./rewrite";
 
 const P = "/sites/websites/demo/";
 
@@ -45,5 +45,17 @@ describe("existence-checked rewriting", () => {
 
   it("fixes the vite runtime base for lazy chunks", () => {
     expect(rewriteViteBase('G=function(d){return"/"+d}', P)).toBe(`G=function(d){return"${P}"+d}`);
+  });
+});
+
+describe("storage shim", () => {
+  it("goes first into <head>, exactly once", () => {
+    const once = rewriteFile('<html><head lang="en"><script src="/a.js"></script></head></html>', ".html", P);
+    expect(once).toBe(`<html><head lang="en">${STORAGE_SHIM}<script src="${P}a.js"></script></head></html>`);
+    expect(rewriteFile(once, ".html", P)).toBe(once);
+  });
+
+  it("leaves html without <head> alone", () => {
+    expect(rewriteFile("<p>hi</p>", ".html", P)).toBe("<p>hi</p>");
   });
 });

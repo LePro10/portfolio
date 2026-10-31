@@ -19,7 +19,7 @@ const ROOT = process.cwd();
 const SITES = join(ROOT, "public", "sites");
 const STAMPS = join(ROOT, "node_modules", ".cache", "lab-stamps.json");
 /** Erhöhen, wenn sich src/lab/rewrite.ts ändert — erzwingt Neuaufbau aller Artefakte. */
-const REWRITE_VERSION = 4;
+const REWRITE_VERSION = 5;
 
 function fail(message: string): never {
   console.error(`✗ ${message}`);
