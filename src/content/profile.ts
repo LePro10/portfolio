@@ -3,6 +3,10 @@
 export const profile = {
   name: 'Leandro Probst',
   age: 16,
+  /** Öffentliche Repos von LePro10 (gh api users/LePro10 → public_repos, Stand 2026-10-31). Mit privaten: 40. */
+  repos: 23,
+  /** Verschiedene Hauptsprachen der 23 öffentlichen Repos (HTML, TypeScript, CSS, Java, JavaScript). Mit privaten: 9. */
+  languages: 5,
   location: 'Switzerland',
   github: 'https://github.com/LePro10',
   email: 'contact@neuralhub.dev',
@@ -25,6 +29,8 @@ export interface Project {
   details: string;
   tags: string[];
   art: ArtKind;
+  /** Echter Screenshot des Projekts (public/work/). Ohne Bild bleibt die Illustration. */
+  image?: { src: string; alt: string; width: number; height: number; caption?: string };
   /** Eigene Lichtfarbe: Karte, Schrift und Hintergrund leuchten darin. */
   hue: Hue;
   /** Public repositories link out; private ones are listed without a link. */
@@ -34,25 +40,25 @@ export interface Project {
 /** Reihenfolge = Reihenfolge im Karussell. VoidHost zuletzt: läuft, aber ruhiger. */
 export const projects: Project[] = [
   {
-    slug: 'neuralhub', name: 'NeuralHub', kind: 'AI dashboard', stack: 'TypeScript', hue: 'lilac', art: 'hub',
+    slug: 'neuralhub', image: { src: '/work/neuralhub.webp', alt: 'The Luna landing page at luna.neuralhub.dev', width: 1440, height: 900, caption: 'Real screenshot · luna.neuralhub.dev' }, name: 'NeuralHub', kind: 'AI dashboard', stack: 'TypeScript', hue: 'lilac', art: 'hub',
     summary: 'My personal AI dashboard, run by Luna, an agent I built to handle my day-to-day tooling.',
     details: 'A self-hosted hub for my tools, notes and automations. Luna, the agent behind it, runs tasks, looks things up and reports back, so the dashboard is less a website and more a control room.',
     tags: ['Agents', 'Dashboard', 'Self-hosted'],
   },
   {
-    slug: 'omp-designer', name: 'omp-designer', kind: 'Design tooling for agents', stack: 'JavaScript', hue: 'sand', art: 'designer',
+    slug: 'omp-designer', image: { src: '/work/omp-designer.webp', alt: 'A landing page generated with omp-designer: the Kinematica golden-gallery example', width: 1440, height: 900, caption: 'Real output · golden gallery' }, name: 'omp-designer', kind: 'Design tooling for agents', stack: 'JavaScript', hue: 'sand', art: 'designer',
     summary: 'A design workflow for the Pi coding agent: anti-slop rules, visual review and design tooling.',
     details: 'Gives a coding agent taste: rules against generic AI layouts, a loop that screenshots and reviews its own output, and tooling that pushes results towards a real design system.',
     tags: ['AI tooling', 'Design systems', 'Visual review'], url: 'https://github.com/LePro10/omp-designer',
   },
   {
-    slug: 'multiterminal', name: 'multiTerminal', kind: 'Desktop app', stack: 'Electron', hue: 'mint', art: 'terminal',
+    slug: 'multiterminal', image: { src: '/work/multiterminal.webp', alt: 'multiTerminal showing six terminal panes in a grid', width: 1500, height: 950, caption: 'Real screenshot · from the repo' }, name: 'multiTerminal', kind: 'Desktop app', stack: 'Electron', hue: 'mint', art: 'terminal',
     summary: 'A terminal grid with split panes, reusable layouts and one input line broadcast to every pane.',
     details: 'Tiles many terminals into one window. Layouts are saved as templates, and a single input line can go to every pane at once, which is handy for servers and parallel builds.',
     tags: ['Developer tools', 'Electron', 'Open source'], url: 'https://github.com/LePro10/multiTerminal',
   },
   {
-    slug: 'japanmap', name: 'japanMap', kind: 'Interactive map', stack: 'TypeScript', hue: 'ice', art: 'map',
+    slug: 'japanmap', image: { src: '/work/japanmap.webp', alt: 'An aerial view of the 3D Japanese landscape in japanMap', width: 1216, height: 528, caption: 'Real screenshot · from the repo' }, name: 'japanMap', kind: 'Interactive map', stack: 'TypeScript', hue: 'ice', art: 'map',
     summary: 'An interactive map for exploring places and data across Japan.',
     details: 'A map-first way to explore Japan: places, regions and data layers you move through directly instead of reading them from a list.',
     tags: ['Maps', 'Data', 'Interaction'], url: 'https://github.com/LePro10/japanMap',
