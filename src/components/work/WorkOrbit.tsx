@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { projects } from '@/content/profile';
 import { detent, useScrollStage } from '@/components/motion/useScrollStage';
-import { ProjectArt } from './ProjectArt';
+import { ProjectShot } from './ProjectShot';
 
 const N = projects.length;
 const STEP = 360 / N;
@@ -87,7 +87,7 @@ export function WorkOrbit() {
                 style={{ '--a': `${i * STEP}deg`, '--hue': `var(--pf-t-${p.hue})` } as React.CSSProperties}
                 onClick={() => active !== i && go(i)}
               >
-                <ProjectArt kind={p.art} />
+                <ProjectShot project={p} decorative />
                 <span className="pf-orbit__shade" />
               </div>
             ))}
@@ -102,7 +102,7 @@ export function WorkOrbit() {
               data-active={active === i ? '' : undefined}
               style={{ '--hue': `var(--pf-t-${p.hue})` } as React.CSSProperties}
             >
-              <div className="pf-orbit__art pf-only-static"><ProjectArt kind={p.art} /></div>
+              <div className="pf-orbit__art pf-only-static"><ProjectShot project={p} /></div>
               <div className="pf-orbit__head">
                 <span className="pf-orbit__nr">{String(i + 1).padStart(2, '0')} · {p.kind}</span>
                 <h3>{p.name}</h3>
