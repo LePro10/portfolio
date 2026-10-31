@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { CopyButton } from '@/components/lab/CopyButton';
 import { LabGallery, type GalleryRun } from '@/components/lab/LabGallery';
 import { ShotWall } from '@/components/lab/ShotWall';
+import { SurpriseButton } from '@/components/lab/SurpriseButton';
 import { RainbowButton } from '@/components/buttons/RainbowButton';
 import { ShinyButton } from '@/components/buttons/ShinyButton';
 import { profile } from '@/content/profile';
@@ -37,7 +38,7 @@ export default function LabPage() {
     <main id="main" className="pf-page pf-labpage" style={{ '--hue': 'var(--pf-t-ice)' } as React.CSSProperties}>
       <header className="pf-labhero">
         <ShotWall shots={shots} />
-        <div className="pf-labhero__copy" data-reveal="">
+        <div className="pf-labhero__copy">
           <span className="index">AI Lab · {stats.runs} sites</span>
           <h1>One prompt.<br /><span className="pf-soft">Every model.</span></h1>
           <p>
@@ -49,6 +50,7 @@ export default function LabPage() {
             <div><dt>Models</dt><dd data-count={stats.models}>{stats.models}</dd></div>
             <div><dt>Prompts</dt><dd data-count={stats.prompts}>{stats.prompts}</dd></div>
           </dl>
+          <SurpriseButton hrefs={runs.map((r) => r.href)} className="pf-surprise--hero" />
         </div>
       </header>
 

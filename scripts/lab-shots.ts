@@ -100,7 +100,11 @@ for (const run of runs) {
   const page = await context.newPage();
   try {
     await page.goto(url + run.href, { waitUntil: "load", timeout: 30000 });
-    await page.waitForTimeout(SETTLE_MS);
+    await page.waitForTimeout(run.shotWait ?? SETTLE_MS);
+    if (run.shotScroll) {
+      await page.evaluate((y) => window.scrollTo(0, y), run.shotScroll);
+      await page.waitForTimeout(1200);
+    }
     await page.screenshot({ path: target, type: "jpeg", quality: 74 });
     done++;
     console.log(`  ✓ ${run.collection}/${run.slug}`);

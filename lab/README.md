@@ -33,6 +33,8 @@ lab/
    danach das ganze Lab.
 3. Standbild aufnehmen: `pnpm lab:build && pnpm lab:shots` (legt
    `public/lab-shots/<sammlung>/<lauf>.jpg` an; braucht ein Playwright-Chromium).
+   Ist das Bild zu dunkel oder mitten im Intro: `shotWait`/`shotScroll` in `run.json` setzen
+   und `pnpm lab:shots <sammlung>/<lauf>` wiederholen.
    Das Bild ansehen: zeigt es eine Starter-Seite, eine Fehlermeldung oder nichts,
    gehört der Lauf nicht ins Lab.
 4. `pnpm dev` → `/lab` ansehen und den Lauf öffnen.
@@ -49,6 +51,8 @@ Von Hand anlegen geht genauso; `pnpm lab:check` sagt, was fehlt.
 | `date`     | nein    | `YYYY-MM-DD`, Tag der Generierung |
 | `note`     | nein    | ein Satz zu einer Besonderheit (öffentlich sichtbar) |
 | `featured` | nein    | Seitentitel → erscheint als Live-Vorschau oben im Lab |
+| `shotWait` | nein    | Wartezeit in ms (0–30000) vor dem Standbild, Standard 4500; für lange Intros |
+| `shotScroll` | nein  | Scrollposition in px (0–20000) fürs Standbild, wenn der erste Bildschirm leer ist |
 
 Andere Felder sind nicht erlaubt — so wächst das Format nicht still auseinander.
 
