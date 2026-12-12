@@ -1,18 +1,16 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/content/metadata';
 import { CopyButton } from '@/components/lab/CopyButton';
 import { LabGallery, type GalleryRun } from '@/components/lab/LabGallery';
 import { ShotWall } from '@/components/lab/ShotWall';
 import { SurpriseButton } from '@/components/lab/SurpriseButton';
 import { RainbowButton } from '@/components/buttons/RainbowButton';
 import { ShinyButton } from '@/components/buttons/ShinyButton';
+import { gallery } from '@/content/lab';
 import { profile } from '@/content/profile';
 import { STACK_LABEL } from '@/lab/labels';
 import { labStats, loadLab } from '@/lab/load';
 
-export const metadata: Metadata = {
-  title: 'AI Lab',
-  description: 'AI models get the same prompt and build a real website. Every site that came out can be opened exactly as the model built it.',
-};
+export const metadata = pageMetadata('/lab');
 
 /** Jede Sammlung trägt ihre eigene Lichtfarbe. */
 const COLLECTION_HUES = ['lilac', 'mint', 'sand'] as const;
@@ -40,17 +38,18 @@ export default function LabPage() {
         <ShotWall shots={shots} />
         <div className="pf-labhero__copy">
           <span className="index">AI Lab · {stats.runs} sites</span>
-          <h1>One prompt.<br /><span className="pf-soft">Every model.</span></h1>
-          <p>
-            Models get the same prompt and build a real website. Each one is served exactly as the model built it, without
-            fixes afterwards. Open any of them and click around.
-          </p>
+          <h1>{gallery.title[0]}<br /><span className="pf-soft">{gallery.title[1]}</span></h1>
+          <p>{gallery.intro}</p>
           <dl className="pf-labhero__stats">
             <div><dt>Sites</dt><dd data-count={stats.runs}>{stats.runs}</dd></div>
             <div><dt>Models</dt><dd data-count={stats.models}>{stats.models}</dd></div>
             <div><dt>Prompts</dt><dd data-count={stats.prompts}>{stats.prompts}</dd></div>
           </dl>
-          <SurpriseButton hrefs={runs.map((r) => r.href)} className="pf-surprise--hero" />
+          <div className="pf-lab-actions">
+            <a className="pf-surprise" href="#compare">{gallery.compare} ⇄</a>
+            <a className="pf-surprise" href="#gallery">{gallery.browse} ↓</a>
+            <SurpriseButton hrefs={runs.map((r) => r.href)} />
+          </div>
         </div>
       </header>
 
@@ -82,7 +81,7 @@ export default function LabPage() {
         ))}
       </section>
 
-      <section className="pf-page__block pf-gallery-block" aria-label="All sites">
+      <section id="gallery" className="pf-page__block pf-gallery-block" aria-label="All sites">
         <LabGallery runs={runs} collections={collections.map((c) => ({ slug: c.slug, title: c.title }))} />
       </section>
 

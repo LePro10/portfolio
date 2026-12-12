@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { gallery } from '@/content/lab';
+import { comparison } from '@/lab/comparison';
+import { CopyButton } from './CopyButton';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export interface GalleryRun {
   key: string;
@@ -31,7 +34,14 @@ export interface GalleryCollection {
 export function LabGallery({ runs, collections }: { runs: GalleryRun[]; collections: GalleryCollection[] }) {
   const [filter, setFilter] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<GalleryRun | null>(null);
+  const [pair, setPair] = useState<readonly [GalleryRun, GalleryRun] | null>(null);
+
+  const showPair = useCallback((next: Pair | null) => {
+    setPair(next);
+    if (next) history.replaceState(history.state, '', `#compare=${next[0].key},${next[1].key}`);
+    else if (location.hash.startsWith('#compare')) history.replaceState(history.state, '', location.pathname + location.search);
+  }, []);
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return runs.filter((r) => (!filter || r.collection === filter) && (!q || r.model.toLowerCase().includes(q)));
@@ -41,12 +51,19 @@ export function LabGallery({ runs, collections }: { runs: GalleryRun[]; collecti
   useEffect(() => {
     const pick = () => {
       const hash = location.hash.slice(1);
+      if (hash === 'compare' || hash.startsWith('compare=')) {
+        const [a, b] = hash.slice('compare='.length).split(',');
+        showPair(comparison(runs, a, b));
+        return;
+      }
+      setPair(null);
+      setOpen(null);
       if (collections.some((c) => c.slug === hash)) setFilter(hash);
     };
     pick();
     addEventListener('hashchange', pick);
     return () => removeEventListener('hashchange', pick);
-  }, [collections]);
+  }, [collections, runs, showPair]);
 
   const tilt = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse' || !document.documentElement.classList.contains('pf-motion')) return;
@@ -88,7 +105,7 @@ export function LabGallery({ runs, collections }: { runs: GalleryRun[]; collecti
             <button
               type="button"
               className="pf-site"
-              onClick={() => setOpen(shown.indexOf(r))}
+              onClick={() => setOpen(r)}
               onPointerMove={tilt}
               onPointerLeave={untilt}
               aria-haspopup="dialog"
@@ -109,70 +126,122 @@ export function LabGallery({ runs, collections }: { runs: GalleryRun[]; collecti
           </li>
         ))}
       </ul>
-      {shown.length === 0 && <p className="pf-gallery__empty">No model matches “{query}”.</p>}
+      {shown.length === 0 && <p className="pf-gallery__empty">No model matches “{query}”. <button type="button" onClick={() => setQuery('')}>{gallery.clear}</button></p>}
 
-      <Viewer runs={shown} index={open} onIndex={setOpen} />
+      <Viewer
+        runs={runs}
+        shown={open && !shown.includes(open) ? runs : shown}
+        collections={collections}
+        single={open}
+        pair={pair}
+        onSingle={setOpen}
+        onPair={showPair}
+      />
     </div>
   );
 }
 
-/** Live-Ansicht einer Seite als natives <dialog>: Fokusfalle und Escape gibt es geschenkt. */
-function Viewer({ runs, index, onIndex }: { runs: GalleryRun[]; index: number | null; onIndex: (i: number | null) => void }) {
+type Pair = readonly [GalleryRun, GalleryRun];
+
+/** Ein eigener Ladezustand je Fenster. Der Schlüssel wechselt mit der Seite. */
+function Stage({ run }: { run: GalleryRun }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <div className="pf-viewer__stage">
+      {/* eslint-disable-next-line @next/next/no-img-element -- Standbild bis die Seite geladen hat */}
+      {run.shot && <img src={run.shot} alt="" aria-hidden="true" />}
+      <iframe src={run.href} title={gallery.generated(run.model)} sandbox="allow-scripts"
+        onLoad={() => setLoaded(true)} data-loaded={loaded ? '' : undefined} />
+    </div>
+  );
+}
+
+function Viewer({ runs, collections, shown, single, pair, onSingle, onPair }: {
+  runs: GalleryRun[];
+  shown: GalleryRun[];
+  collections: GalleryCollection[];
+  single: GalleryRun | null;
+  pair: Pair | null;
+  onSingle: (run: GalleryRun | null) => void;
+  onPair: (pair: Pair | null) => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [loaded, setLoaded] = useState<string | null>(null);
-  const run = index === null ? null : runs[index];
+  const run = pair?.[0] ?? single;
+  const index = run ? shown.indexOf(run) : -1;
+  const step = (d: number) => onSingle(shown[(index + d + shown.length) % shown.length]);
 
   useEffect(() => {
     const dialog = ref.current;
-    if (!dialog) return;
-    if (run && !dialog.open) dialog.showModal();
-    if (!run && dialog.open) dialog.close();
-    document.documentElement.classList.toggle('pf-locked', !!run);
+    if (run && !dialog?.open) dialog?.showModal();
+    if (!run && dialog?.open) dialog.close();
   }, [run]);
 
-  const step = (d: number) => index !== null && onIndex((index + d + runs.length) % runs.length);
+  const close = () => {
+    onSingle(null);
+    onPair(null);
+  };
 
   return (
-    <dialog
-      ref={ref}
-      className="pf-viewer"
-      aria-label={run ? `${run.model}, ${run.collectionTitle}` : 'Site viewer'}
-      onClose={() => onIndex(null)}
+    <dialog ref={ref} className="pf-viewer" aria-label={pair ? gallery.compare : run?.model ?? gallery.viewer}
+      onClose={close}
       onKeyDown={(e) => {
-        if (e.target instanceof HTMLInputElement) return;
+        if (pair) return;
         if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
         if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
-      }}
-      onClick={(e) => e.target === e.currentTarget && onIndex(null)}
-    >
+      }}>
       {run && (
         <div className="pf-viewer__panel">
           <header className="pf-viewer__bar">
             <div className="pf-viewer__title">
-              <b>{run.model}</b>
-              <span>{run.featured ? `${run.featured} · ` : ''}{run.collectionTitle} · {run.stack}</span>
+              <b>{pair ? gallery.compare : run.model}</b>
+              {pair ? (
+                <select aria-label={gallery.prompt} value={run.collection}
+                  onChange={(e) => onPair(comparison(runs.filter((r) => r.collection === e.target.value)))}>
+                  {collections.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}
+                </select>
+              ) : <span>{run.collectionTitle} · {run.stack}</span>}
             </div>
-            <span className="pf-viewer__url">neuralhub.dev{run.href}</span>
             <div className="pf-viewer__actions">
-              <span className="pf-viewer__count">{(index ?? 0) + 1} / {runs.length}</span>
-              <button type="button" onClick={() => step(-1)} aria-label="Previous site">←</button>
-              <button type="button" onClick={() => step(1)} aria-label="Next site">→</button>
-              <a href={run.href} target="_blank" rel="noopener noreferrer">Open ↗</a>
-              <button type="button" onClick={() => onIndex(null)} className="pf-viewer__close">Close</button>
+              {pair ? (
+                <>
+                  <CopyButton text={window.location.href} label={gallery.copy} />
+                  <button type="button" onClick={() => { onSingle(run); onPair(null); }}>{gallery.single}</button>
+                </>
+              ) : (
+                <>
+                  <span className="pf-viewer__count">{index + 1} / {shown.length}</span>
+                  <button type="button" onClick={() => step(-1)} aria-label={gallery.previous}>←</button>
+                  <button type="button" onClick={() => step(1)} aria-label={gallery.next}>→</button>
+                  <a href={run.href} target="_blank" rel="noopener noreferrer">{gallery.open}</a>
+                  {comparison(runs, run.key) && (
+                    <button type="button" onClick={() => onPair(comparison(runs, run.key))}>{gallery.compareShort}</button>
+                  )}
+                </>
+              )}
+              <button type="button" onClick={close} className="pf-viewer__close">{gallery.close}</button>
             </div>
           </header>
-          <div className="pf-viewer__stage">
-            {/* eslint-disable-next-line @next/next/no-img-element -- Standbild als Platzhalter, bis die Seite steht */}
-            {run.shot && <img src={run.shot} alt="" aria-hidden="true" />}
-            <iframe
-              key={run.href}
-              src={run.href}
-              title={`Website generated by ${run.model}`}
-              sandbox="allow-scripts"
-              onLoad={() => setLoaded(run.href)}
-              data-loaded={loaded === run.href ? '' : undefined}
-            />
-          </div>
+          {pair ? (
+            <div className="pf-compare">
+              {pair.map((entry, i) => (
+                <section key={i}>
+                  <div>
+                    <span>{i ? 'B' : 'A'}</span>
+                    <select aria-label={`${gallery.model} ${i ? 'B' : 'A'}`} value={entry.key}
+                      onChange={(event) => {
+                        const key = event.target.value;
+                        onPair(i ? comparison(runs, pair[0].key, key) : comparison(runs, key, pair[1].key));
+                      }}>
+                      {runs.filter((r) => r.collection === entry.collection && r !== pair[1-i]).map((r) =>
+                        <option key={r.key} value={r.key}>{r.model}</option>)}
+                    </select>
+                    <a href={entry.href} target="_blank" rel="noopener noreferrer">{gallery.open}</a>
+                  </div>
+                  <Stage key={entry.key} run={entry} />
+                </section>
+              ))}
+            </div>
+          ) : <Stage key={run.key} run={run} />}
         </div>
       )}
     </dialog>

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { projects } from '@/content/profile';
+import { work } from '@/content/home';
+import { profile, projects } from '@/content/profile';
 import { detent, useScrollStage } from '@/components/motion/useScrollStage';
 import { ProjectShot } from './ProjectShot';
 
@@ -16,13 +17,15 @@ const STEP = 360 / N;
  *
  * Inhalt und Links stehen in der Liste (.pf-orbit__list, echte Elemente für Screenreader und
  * Tastatur); der Ring selbst ist Dekoration. Ohne .pf-motion fällt alles auf eine
- * waagrechte Kartenreihe zurück (motion-work.css).
+ * Projektliste zurück (motion-work.css).
  */
 export function WorkOrbit() {
   const track = useRef<HTMLDivElement>(null);
+  const preview = useRef<HTMLDialogElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
+  const [previewIndex, setPreviewIndex] = useState(0);
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
 
@@ -62,14 +65,20 @@ export function WorkOrbit() {
     }
   });
 
-  const go = (i: number) => document.getElementById(`project-${projects[i].slug}`)?.scrollIntoView({ behavior: 'smooth' });
+  const go = (i: number) => document.getElementById(`project-${projects[(i + N) % N].slug}`)?.scrollIntoView({ behavior: 'smooth' });
   const current = projects[active];
+  // Die Vorschau bleibt beim gewählten Projekt, auch wenn der Ring noch auspendelt.
+  const enlarged = projects[previewIndex];
+  const expand = (index: number) => {
+    setPreviewIndex(index);
+    preview.current?.showModal();
+  };
 
   return (
     <div ref={track} className="pf-orbit" style={{ '--n': N, '--hue': `var(--pf-t-${current.hue})` } as React.CSSProperties}>
-      {/* Sprungmarken: an dieser Scrollposition steht das Projekt vorne (Footer-Links). */}
       {projects.map((p, i) => (
-        <span key={p.slug} id={`project-${p.slug}`} className="pf-orbit__anchor" style={{ top: `${(i / N) * 100}%` }} />
+        <span key={p.slug} id={`project-${p.slug}`} className="pf-orbit__anchor"
+          style={{ '--row': i + 1, top: `${i * 100}svh` } as React.CSSProperties} />
       ))}
       <div className="pf-orbit__stage">
         <div ref={word} className="pf-orbit__word" aria-hidden="true">
@@ -85,7 +94,7 @@ export function WorkOrbit() {
                 className="pf-orbit__card"
                 data-front={active === i ? '' : undefined}
                 style={{ '--a': `${i * STEP}deg`, '--hue': `var(--pf-t-${p.hue})` } as React.CSSProperties}
-                onClick={() => active !== i && go(i)}
+                onClick={() => active === i ? expand(i) : go(i)}
               >
                 <ProjectShot project={p} decorative />
                 <span className="pf-orbit__shade" />
@@ -110,26 +119,44 @@ export function WorkOrbit() {
               <p className="pf-orbit__summary">{p.summary}</p>
               <p className="pf-orbit__details">{p.details}</p>
               <div className="pf-orbit__meta">
-                <ul aria-label="Focus">{[p.stack, ...p.tags.filter((t) => t !== p.stack)].map((t) => <li key={t}>{t}</li>)}</ul>
-                {p.url
-                  ? <a className="pf-orbit__link" href={p.url} target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>
-                  : <span className="pf-orbit__private">Private repository · demo on request</span>}
+                <ul aria-label={work.focus}>{[p.stack, ...p.tags.filter((t) => t !== p.stack)].map((t) => <li key={t}>{t}</li>)}</ul>
+                <div className="pf-orbit__links">
+                  <a className="pf-orbit__link" href={p.url ?? `mailto:${profile.email}?subject=${encodeURIComponent(work.demoSubject(p.name))}`}
+                    target={p.url ? '_blank' : undefined} rel="noopener noreferrer">
+                    {p.url ? work.source : work.demo} <span aria-hidden="true">↗</span>
+                  </a>
+                  <button type="button" className="pf-orbit__zoom" aria-haspopup="dialog" onClick={() => expand(i)}>
+                    {work.expand}
+                  </button>
+                </div>
               </div>
             </li>
           ))}
         </ol>
 
-        <span className="pf-swipe" aria-hidden="true"><i>↓</i>Scroll or swipe<i>←</i></span>
-        <nav className="pf-orbit__nav" aria-label="Projects">
-          <span className="pf-orbit__count" aria-hidden="true"><b>{String(active + 1).padStart(2, '0')}</b> / {String(N).padStart(2, '0')}</span>
-          <div className="pf-orbit__ticks">
+        <nav className="pf-orbit__nav" aria-label={work.choose}>
+          <button type="button" aria-label={work.previous} onClick={() => go(active - 1)}>←</button>
+          <div className="pf-orbit__tabs">
             {projects.map((p, i) => (
-              <button key={p.slug} type="button" aria-label={p.name} aria-current={active === i ? 'true' : undefined} onClick={() => go(i)}>
-                <i />
+              <button key={p.slug} type="button" aria-current={active === i ? 'true' : undefined} onClick={() => go(i)}>
+                {p.name}
               </button>
             ))}
           </div>
+          <select aria-label={work.choose} value={active} onChange={(e) => go(Number(e.target.value))}>
+            {projects.map((p, i) => <option key={p.slug} value={i}>{i + 1} / {N} · {p.name}</option>)}
+          </select>
+          <button type="button" aria-label={work.next} onClick={() => go(active + 1)}>→</button>
         </nav>
+        <dialog ref={preview} className="pf-project-preview" aria-label={enlarged.name}
+          onClick={(e) => { if (e.target === e.currentTarget) preview.current?.close(); }}>
+          <header>
+            <strong>{enlarged.name}</strong>
+            <button type="button" onClick={() => preview.current?.close()}>{work.close} ×</button>
+          </header>
+          <ProjectShot project={enlarged} />
+          <p>{enlarged.details}</p>
+        </dialog>
       </div>
     </div>
   );

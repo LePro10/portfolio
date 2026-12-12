@@ -1,12 +1,9 @@
-:root{font-family:var(--font-sans),sans-serif;color:var(--pf-fg);background:var(--pf-bg);font-synthesis:none;--progress:0;--mountain-label:1;--mountain-shift:0;--earth-label:0;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0}.scene-track{position:relative;height:340vh;height:340svh}::selection{background:#aab4ff;color:#090a0c}.canvas-wrap{position:fixed;inset:0;z-index:1;touch-action:pan-y}.canvas-wrap canvas{display:block;touch-action:pan-y}.grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.6' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}.study{position:fixed;z-index:3;left:8.5%;top:18%;pointer-events:none}.index{display:flex;align-items:center;gap:10px;font-family:var(--font-mono),monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--pf-dim);margin-bottom:19px}h1,h2{font-family:var(--font-sans),sans-serif;font-size:clamp(25px,3.05vw,47px);letter-spacing:-.035em;font-weight:400;margin:0;line-height:1.08}.mountain-title{opacity:var(--mountain-label)}.earth-title{opacity:var(--earth-label)}.footer{position:fixed;z-index:3;left:4.3%;right:4.3%;bottom:36px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;font-family:var(--font-mono),monospace;font-size:10px;letter-spacing:.14em;color:var(--pf-dim)}.instruction{position:relative;width:220px}.mountain-instruction{opacity:var(--mountain-label)}.earth-instruction{position:absolute;left:0;top:0;white-space:nowrap;opacity:var(--earth-label)}.touch-instruction{display:none}.scroll-cue{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:21px;align-items:center}.scroll-cue .earth-instruction{top:3px}.arrow{font-size:16px;color:var(--pf-fg);display:inline-block;transform:rotate(calc(var(--earth-label)*180deg))}.medium{color:var(--pf-faint)}.frame{position:fixed;inset:22px;pointer-events:none;z-index:3}.corner{position:absolute;width:8px;height:8px;border-color:#3a3f48;border-style:solid}.top-left{top:0;left:0;border-width:1px 0 0 1px}.top-right{top:0;right:0;border-width:1px 1px 0 0}.bottom-left{bottom:0;left:0;border-width:0 0 1px 1px}.bottom-right{bottom:0;right:0;border-width:0 1px 1px 0}.progress-track{position:fixed;right:22px;top:43%;height:14%;width:1px;background:#22262d;z-index:3}.progress-track span{display:block;width:1px;height:25%;background:#aab4ff;transform:translateY(calc(var(--progress)*300%))}.fallback{position:fixed;z-index:10;top:50%;left:50%;transform:translate(-50%,-50%);font-size:15px;line-height:1.7;text-align:center;max-width:320px}
-@media(max-width:700px){.canvas-wrap{top:0;left:0;right:0;bottom:auto;width:100vw;height:calc(100vw * var(--stable-scene-ratio, 1.85));max-height:none}.frame{inset:14px}.study{left:7%;right:7%;top:17%}h1,h2{font-size:31px}.index{font-size:10px;margin-bottom:15px}.footer{position:absolute;left:7%;right:7%;top:calc(100vw * var(--stable-scene-ratio, 1.85) - 62px);bottom:auto}.medium{display:none}.instruction{width:auto}.scroll-cue{position:fixed;left:auto;right:7%;bottom:31px;transform:none;font-size:9px;gap:14px;z-index:4}.instruction>.mountain-instruction,.instruction>.earth-instruction{display:none}.touch-instruction{position:fixed;left:7%;bottom:31px;display:inline;font-size:9px;z-index:4}.progress-track{right:14px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-.mountain-title{transform:translateY(var(--mountain-title-shift, 0px));will-change:transform,opacity}
-.mountain-title{top:18svh}
-/* Lock the whole mobile composition while browser toolbars expand/collapse. */
-@media(max-width:700px){.scene-track{height:calc(var(--scene-height,100svh) * 3.4)}.canvas-wrap{height:var(--scene-height,100svh)}.footer{top:calc(var(--scene-height,100svh) - 62px)}.study{top:calc(var(--scene-height,100svh) * .17)}}
-
+:root{font-family:var(--font-sans),sans-serif;color:var(--pf-fg);background:var(--pf-bg);font-synthesis:none;--progress:0;--mountain-label:1;--earth-label:0;color-scheme:dark}
+* { box-sizing: border-box; }
+body { margin: 0; }
+::selection { background: var(--pf-accent); color: var(--pf-bg); }
+.grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.6' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+.index{display:flex;align-items:center;gap:10px;font-family:var(--font-mono),monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--pf-dim);margin-bottom:19px}h1,h2{font-family:var(--font-sans),sans-serif;font-size:clamp(25px,3.05vw,47px);letter-spacing:-.035em;font-weight:400;margin:0;line-height:1.08}
 /* ─── Tokens ───────────────────────────────────────────────────────────────
    Neutrales, leicht kühles Schwarz wie im Dashboard. Farbe kommt nur als Licht ins
    Bild (Mesh-Verläufe, Partikel, Kanten), nie als Fläche. Die Lichtfarben sind die
@@ -52,7 +49,7 @@ html.pf-locked { overflow: hidden; }
 body { background: var(--pf-bg); overflow-x: clip; }
 a { color: inherit; }
 .pf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.scene-anchor { position: absolute; top: calc(100% - 200svh); }
+
 [id] { scroll-margin-top: 72px; }
 :focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 3px; }
 
@@ -78,34 +75,13 @@ a { color: inherit; }
 .pf-light--band { -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 62%, transparent); }
 .pf-light--band::after { background: radial-gradient(120% 70% at 30% 45%, rgb(9 10 12 / .72), rgb(9 10 12 / .25)); }
 
-/* ─── Himmel über der Szene ───────────────────────────────────────────────
-   Dämmerung über dem Berg. Hinter dem Gipfel steht eine tiefe Sonne, die die Grate
-   anstrahlt (dieselbe Lichtrichtung wie in shaders.ts) und beim Scrollen untergeht.
-   Danach Nacht über der Erde. */
-.pf-sky { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: var(--scene-height, 100svh); z-index: 0; pointer-events: none; }
-.pf-sky .pf-light { -webkit-mask-image: linear-gradient(#000 30%, transparent 92%); mask-image: linear-gradient(#000 30%, transparent 92%); }
-.pf-sky .pf-light::after { background: linear-gradient(180deg, rgb(9 10 12 / .05), rgb(9 10 12 / .5) 55%, var(--pf-bg)); }
-.pf-sky__dusk { opacity: calc(1 - var(--progress) * 1.25); }
-.pf-sky__night { opacity: var(--earth-label); }
-.pf-sun {
-  position: absolute; left: 47%; top: 52%; width: 64vw; height: 48vh; translate: -50% calc(-50% + var(--progress) * 30vh);
-  border-radius: 50%; opacity: calc(.9 - var(--progress) * 1.6);
-  background: radial-gradient(closest-side, rgb(255 206 160 / .34), rgb(var(--pf-t-ember) / .16) 34%, rgb(var(--pf-t-lilac) / .06) 64%, transparent);
-}
-/* Horizont: ein flaches Glühen dort, wo der Berg aufliegt. */
-.pf-sun::after {
-  content: ''; position: absolute; left: 50%; top: 52%; width: 200%; height: 46%; translate: -50% 0; border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(var(--pf-t-ember) / .13), rgb(var(--pf-t-sand) / .04) 50%, transparent);
-}
-@media (max-width: 700px) { .pf-sun { width: 130vw; height: 40%; top: 50%; } }
-
 /* ─── Header ─────────────────────────────────────────────────────────────
    Oben frei über der Szene; sobald gescrollt wird, legt sich Glas darunter,
    damit nichts mehr mit dem Inhalt kollidiert. */
 .pf-header {
   position: fixed; z-index: 60; top: 0; left: 0; right: 0;
   display: flex; align-items: center; gap: 16px;
-  padding: 0 var(--pf-gutter); height: 76px;
+  padding: 0 var(--pf-gutter); height: 88px;
 }
 .pf-header::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -119,14 +95,9 @@ a { color: inherit; }
   display: flex; align-items: center; gap: 11px; text-decoration: none;
   font-size: 16px; font-weight: 500; letter-spacing: -.01em; color: var(--pf-bright);
 }
-/* Kleiner Orb, Verwandter von Lunas Kugel im Dashboard. */
-.identity i {
-  width: 14px; height: 14px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, #c3c9ff 30%, rgb(var(--pf-c-indigo)) 70%, #2a2f7a);
-  box-shadow: 0 0 14px rgb(var(--pf-c-indigo) / .7);
-}
+.identity svg { width: 33px; color: var(--pf-bright); }
 .pf-header__links {
-  display: flex; gap: 2px; margin-left: auto; padding: 4px;
+  display: flex; gap: 4px; margin-inline: auto; padding: 4px;
   border-radius: 999px; background: rgb(18 20 24 / .5); border: 1px solid var(--pf-glass-line);
   -webkit-backdrop-filter: var(--pf-glass-blur); backdrop-filter: var(--pf-glass-blur);
 }
@@ -230,24 +201,6 @@ a { color: inherit; }
 .pf-menu__social { display: flex; gap: 24px; font-size: 16px; }
 .pf-menu__social a { text-decoration: none; color: var(--pf-fg); }
 .pf-menu__social a:hover { color: #fff; }
-
-/* ─── Hero und About über der Partikelszene ────────────────────────────── */
-.mountain-title h1 { font-size: clamp(44px, 6vw, 96px); line-height: 1; letter-spacing: -.04em; color: var(--pf-bright); }
-.mountain-title p {
-  margin: 22px 0 0; max-width: 28ch; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; color: var(--pf-fg);
-}
-.earth-title h2 { font-size: clamp(32px, 3.8vw, 58px); line-height: 1.05; color: var(--pf-bright); }
-.study .about-copy { font-size: 17px; line-height: 1.6; max-width: 32ch; color: var(--pf-fg); margin-top: 22px; }
-.about-stats {
-  position: fixed; z-index: 3; right: var(--pf-inset); bottom: 20%; margin: 0;
-  display: grid; gap: 26px; text-align: right; pointer-events: none;
-}
-.about-stats dt { font: 11px var(--font-mono), monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--pf-dim); }
-.about-stats dd { margin: 6px 0 0; font-size: clamp(30px, 2.8vw, 44px); line-height: 1; letter-spacing: -.04em; color: var(--pf-bright); }
-/* Werte steigen nacheinander auf, sobald die Erde steht. */
-.about-stats > div { opacity: calc(var(--earth-label) * 4 - var(--i, 0) * .8); translate: 0 calc((1 - var(--earth-label)) * 18px); }
-.about-stats > div:nth-child(2) { --i: 1; }
-.about-stats > div:nth-child(3) { --i: 2; }
 
 /* ─── Sektionen ─────────────────────────────────────────────────────────── */
 .pf-section {
@@ -406,14 +359,6 @@ a { color: inherit; }
   .identity { font-size: 15px; }
   .pf-menu__inner { padding: 96px 6% 32px; }
   .pf-section { padding: 11vh var(--pf-inset); }
-  .mountain-title h1 { font-size: 44px; }
-  .mountain-title p { font-size: 17px; }
-  .study .about-copy { font-size: 16px; max-width: 34ch; text-shadow: 0 0 18px var(--pf-bg), 0 0 6px var(--pf-bg); }
-  .about-stats {
-    right: auto; left: 7%; bottom: auto; top: calc(var(--scene-height, 100svh) - 150px);
-    grid-auto-flow: column; gap: 30px; text-align: left;
-  }
-  .about-stats dd { font-size: 28px; }
   .pf-contact { min-height: 80svh; padding-bottom: 15vh; }
   .pf-horizon { bottom: 8vh; }
   .pf-horizon::before { height: 8vh; }
@@ -423,3 +368,5 @@ a { color: inherit; }
   .pf-cta__live::after { animation: none; }
   .pf-menu, .pf-menu * { transition-duration: .01s !important; transition-delay: 0s !important; }
 }
+
+h1, h2, h3 { font-optical-sizing: none; }

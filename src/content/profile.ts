@@ -43,33 +43,33 @@ export interface Project {
 /** Reihenfolge = Reihenfolge im Karussell. VoidHost zuletzt: läuft, aber ruhiger. */
 export const projects: Project[] = [
   {
-    slug: 'neuralhub', image: { src: '/work/neuralhub.webp', alt: 'The Luna landing page at luna.neuralhub.dev', width: 1440, height: 900, caption: 'Real screenshot · luna.neuralhub.dev' }, name: 'NeuralHub', kind: 'AI dashboard', stack: 'TypeScript', hue: 'lilac', art: 'hub',
-    summary: 'My personal AI dashboard, run by Luna, an agent I built to handle my day-to-day tooling.',
-    details: 'A self-hosted hub for my tools, notes and automations. Luna, the agent behind it, runs tasks, looks things up and reports back, so the dashboard is less a website and more a control room.',
+    slug: 'neuralhub', image: { src: '/work/neuralhub.webp', alt: 'The Luna landing page at luna.neuralhub.dev', width: 1440, height: 900, caption: 'luna.neuralhub.dev' }, name: 'NeuralHub', kind: 'AI dashboard', stack: 'TypeScript', hue: 'lilac', art: 'hub',
+    summary: 'I built a self-hosted dashboard to keep my notes, tools and automations in one place.',
+    details: 'Luna is the agent behind it. I can give her a task, ask her to look something up and read the result in the same interface.',
     tags: ['Agents', 'Dashboard', 'Self-hosted'],
   },
   {
-    slug: 'omp-designer', image: { src: '/work/omp-designer.webp', alt: 'A landing page generated with omp-designer: the Kinematica golden-gallery example', width: 1440, height: 900, caption: 'Real output · golden gallery' }, name: 'omp-designer', kind: 'Design tooling for agents', stack: 'JavaScript', hue: 'sand', art: 'designer',
-    summary: 'A design workflow for the Pi coding agent: anti-slop rules, visual review and design tooling.',
-    details: 'Gives a coding agent taste: rules against generic AI layouts, a loop that screenshots and reviews its own output, and tooling that pushes results towards a real design system.',
+    slug: 'omp-designer', image: { src: '/work/omp-designer.webp', alt: 'A landing page generated with omp-designer: the Kinematica golden-gallery example', width: 1440, height: 900, caption: 'golden gallery' }, name: 'omp-designer', kind: 'Design tooling for agents', stack: 'JavaScript', hue: 'sand', art: 'designer',
+    summary: 'A design workflow that lets the Pi coding agent review its own work.',
+    details: 'The agent takes screenshots, checks them against design rules and revises the layout. The gallery shows what the workflow produces.',
     tags: ['AI tooling', 'Design systems', 'Visual review'], url: 'https://github.com/LePro10/omp-designer',
   },
   {
-    slug: 'multiterminal', image: { src: '/work/multiterminal.webp', alt: 'multiTerminal showing six terminal panes in a grid', width: 1500, height: 950, caption: 'Real screenshot · from the repo' }, name: 'multiTerminal', kind: 'Desktop app', stack: 'Electron', hue: 'mint', art: 'terminal',
-    summary: 'A terminal grid with split panes, reusable layouts and one input line broadcast to every pane.',
-    details: 'Tiles many terminals into one window. Layouts are saved as templates, and a single input line can go to every pane at once, which is handy for servers and parallel builds.',
+    slug: 'multiterminal', image: { src: '/work/multiterminal.webp', alt: 'multiTerminal showing six terminal panes in a grid', width: 1500, height: 950 }, name: 'multiTerminal', kind: 'Desktop app', stack: 'Electron', hue: 'mint', art: 'terminal',
+    summary: 'I wanted to send one command to several terminals without switching windows.',
+    details: 'I can split the window into panes, save the layout and broadcast input to every pane. I use it for server work and parallel builds.',
     tags: ['Developer tools', 'Electron', 'Open source'], url: 'https://github.com/LePro10/multiTerminal',
   },
   {
-    slug: 'japanmap', image: { src: '/work/japanmap.webp', alt: 'An aerial view of the 3D Japanese landscape in japanMap', width: 1216, height: 528, caption: 'Real screenshot · from the repo' }, name: 'japanMap', kind: 'Interactive map', stack: 'TypeScript', hue: 'ice', art: 'map',
-    summary: 'An interactive map for exploring places and data across Japan.',
-    details: 'A map-first way to explore Japan: places, regions and data layers you move through directly instead of reading them from a list.',
+    slug: 'japanmap', image: { src: '/work/japanmap.webp', alt: 'An aerial view of the 3D Japanese landscape in japanMap', width: 1216, height: 528 }, name: 'japanMap', kind: 'Interactive map', stack: 'TypeScript', hue: 'ice', art: 'map',
+    summary: 'An interactive 3D landscape for exploring Japan, region by region.',
+    details: 'The map itself is the interface. I put places and data layers in their geographic context so you can explore them together.',
     tags: ['Maps', 'Data', 'Interaction'], url: 'https://github.com/LePro10/japanMap',
   },
   {
     slug: 'voidhost', name: 'VoidHost', kind: 'Server hosting', stack: 'C#', hue: 'ember', art: 'host',
-    summary: 'Minecraft server hosting with cloud sync, SSH tunnelling and multi-device management.',
-    details: 'Host Minecraft servers from your own machines: worlds sync to the cloud, SSH tunnels make them reachable without port forwarding, and several devices are managed from one place. Quieter these days.',
+    summary: 'A way to run a Minecraft server on your own devices and keep the world in sync.',
+    details: 'SSH tunnels make the server reachable without port forwarding. Cloud saves and a shared control panel let me manage several machines.',
     tags: ['Networking', 'Infrastructure', 'C#'],
   },
 ];

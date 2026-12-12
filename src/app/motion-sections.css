@@ -210,9 +210,6 @@ html:not(.pf-motion) .pf-tools { margin-top: 12vh; }
 @keyframes pf-swipe-y { 50% { translate: 0 3px; } }
 @keyframes pf-swipe-x { 50% { translate: -3px 0; } }
 html:not(.pf-motion) .pf-swipe { display: none; }
-/* Work: unten steht der Projekttext, der Hinweis rutscht darüber. */
-.pf-orbit .pf-swipe { bottom: auto; top: 13svh; }
-@media (max-width: 700px) { .pf-orbit .pf-swipe { top: auto; bottom: 34svh; } }
 /* Wischen quer gehört der Szene, senkrecht bleibt Seiten-Scroll. */
 .pf-orbit__stage, .pf-flow__stage, .pf-tunnel__stage { touch-action: pan-y; }
 

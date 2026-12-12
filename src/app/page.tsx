@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/content/metadata';
 import Link from 'next/link';
 import { RainbowButton } from '@/components/buttons/RainbowButton';
 import { ShinyButton } from '@/components/buttons/ShinyButton';
@@ -10,9 +11,11 @@ import { CopyEmail, HorizonGlow, Magnetic } from '@/components/sections/ContactM
 import { Light } from '@/components/light/Light';
 import { WorkOrbit } from '@/components/work/WorkOrbit';
 import { profile, projects } from '@/content/profile';
+import { gallery } from '@/content/lab';
+import { home } from '@/content/home';
 import { labStats, loadLab, type LabCollection } from '@/lab/load';
 
-const AGE_WORDS: Record<number, string> = { 15: 'Fifteen', 16: 'Sixteen', 17: 'Seventeen', 18: 'Eighteen', 19: 'Nineteen', 20: 'Twenty' };
+export const metadata = pageMetadata('/');
 
 /** Läufe für den Tunnel: Empfehlungen zuerst, dann die Sammlungen im Reissverschluss, damit es abwechselt. */
 function tunnelRuns(collections: LabCollection[]): TunnelRun[] {
@@ -35,8 +38,8 @@ export default function HomePage() {
       <HomeScene />
       <main id="main">
         <div className="scene-track">
-          <section className="study mountain-title" aria-label="Introduction">
-            <div className="index">Portfolio · {profile.location}</div>
+          <section className="study mountain-title" aria-label={home.role}>
+            <div className="index">{home.role}</div>
             {/* Name steigt Buchstabe für Buchstabe aus einer Maske (motion-hero.css); Screenreader lesen den ganzen Namen. */}
             <h1 className="hero-name">
               <span className="pf-sr">{profile.name}</span>
@@ -50,46 +53,49 @@ export default function HomePage() {
                 ))}
               </span>
             </h1>
-            <p className="hero-sub">I build AI tools, agents and the interfaces around them.</p>
+            <p className="hero-sub">{home.intro}</p>
+            <div className="hero-actions">
+              <a href={`#project-${projects[0].slug}`}>{home.work}
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14m-6-6 6 6 6-6" /></svg>
+              </a>
+              <a href={profile.github} target="_blank" rel="noreferrer">{home.github}
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11" /></svg>
+              </a>
+            </div>
           </section>
           <span id="about" className="scene-anchor" />
-          <section className="study earth-title" aria-label="About">
-            <div className="index">About</div>
-            <h2>{AGE_WORDS[profile.age] ?? profile.age}, from {profile.location}.</h2>
-            <p className="about-copy">Most of my time goes where AI meets real software: agents that do actual work, tools that make me faster, and interfaces that make both usable. Most of my repositories started as something I needed myself.</p>
+          <section className="study earth-title" aria-label={home.about}>
+            <div className="index">{home.about}</div>
+            <h2>{home.title}</h2>
+            <p className="about-copy">{home.bio}</p>
+            <dl className="about-stats">
+              <div><dt>{home.projects}</dt><dd data-earth-count={projects.length}>{projects.length}</dd></div>
+              <div><dt>{home.experiments}</dt><dd data-earth-count={stats.runs}>{stats.runs}</dd></div>
+              <div><dt>{home.languages}</dt><dd data-earth-count={profile.languages}>{profile.languages}</dd></div>
+            </dl>
           </section>
-          <dl className="about-stats earth-stats">
-            <div><dt>Age</dt><dd data-earth-count={profile.age}>{profile.age}</dd></div>
-            <div><dt>Public repos</dt><dd data-earth-count={profile.repos}>{profile.repos}</dd></div>
-            <div><dt>Languages</dt><dd data-earth-count={profile.languages}>{profile.languages}</dd></div>
-          </dl>
-          <div className="footer" aria-hidden="true">
-            <div className="instruction"><span className="mountain-instruction">MOVE TO LIGHT THE RIDGE</span><span className="earth-instruction">MOVE TO ILLUMINATE</span><span className="touch-instruction">TOUCH TO INTERACT</span></div>
-            <div className="scroll-cue"><span className="mountain-instruction">SCROLL TO EXPLORE</span><span className="earth-instruction">SCROLL FOR WORK</span><span className="hero-drop"><i /></span></div>
-            <span className="medium">GENERATIVE / REALTIME</span>
-          </div>
         </div>
 
         <section id="work" className="pf-section pf-work">
           <Light palette="night" seed={6} className="pf-light--top pf-light--soft" />
           <header className="pf-section__head" data-reveal="">
-            <span className="index">Selected work · {projects.length} projects</span>
-            <h2>Things I built<br /><span className="pf-soft">and still use.</span></h2>
-            <p>Five projects, from agents to infrastructure. Scroll to turn the ring; public ones link to their repository.</p>
+            <span className="index">{home.selected}</span>
+            <h2>{home.projectsTitle[0]}<br /><span className="pf-soft">{home.projectsTitle[1]}</span></h2>
+            <p>{home.projectsIntro}</p>
           </header>
           <WorkOrbit />
           <div className="pf-section__cta" data-reveal="">
-            <RainbowButton href={profile.github} target="_blank" rel="noopener noreferrer">All repositories ↗</RainbowButton>
+            <RainbowButton href={profile.github} target="_blank" rel="noopener noreferrer">{home.all} ↗</RainbowButton>
           </div>
         </section>
 
         <section id="approach" className="pf-section pf-approach">
           <Light palette="moss" seed={8} className="pf-light--band" />
-          <span className="index" data-reveal="">Approach</span>
-          <ProximityText text="Most of what I build starts as a conversation with a model and ends as code I understand line by line. The part I care about is where it actually works." />
+          <span className="index" data-reveal="">{home.process}</span>
+          <ProximityText text={home.statement} />
           <ApproachFlow />
           <div className="pf-tools" data-reveal="">
-            <p><span className="index">Every day</span>Open on my machine right now, from the models I think with to where the code ships.</p>
+            <p><span className="index">{home.everyday}</span>{home.tools}</p>
             <ToolDock size={62} />
           </div>
         </section>
@@ -101,29 +107,30 @@ export default function HomePage() {
             end={(
               <>
                 <dl className="pf-figures--inline">
-                  <div><dt>Sites</dt><dd>{stats.runs}</dd></div>
-                  <div><dt>Models</dt><dd>{stats.models}</dd></div>
-                  <div><dt>Prompts</dt><dd>{stats.prompts}</dd></div>
+                  <div><dt>{home.sites}</dt><dd>{stats.runs}</dd></div>
+                  <div><dt>{home.models}</dt><dd>{stats.models}</dd></div>
+                  <div><dt>{home.prompts}</dt><dd>{stats.prompts}</dd></div>
                 </dl>
-                <p>Every one of them opens exactly as the model built it.</p>
-                <RainbowButton href="/lab">Open the Lab</RainbowButton>
+                <p>{home.labEnd}</p>
+                <RainbowButton href="/lab">{home.labLink}</RainbowButton>
               </>
             )}
           >
-            <span className="index">AI Lab · {stats.runs} sites</span>
-            <h2>One prompt.<br /><span className="pf-soft">Every model.</span></h2>
-            <p className="pf-tunnel__lead">I give AI models the same prompt and publish the websites they build, untouched.<span className="pf-tunnel__hint"> Scroll to fly through all {stats.runs}.</span></p>
+            <span className="index">{home.lab} · {stats.runs} {home.sites}</span>
+            <h2>{gallery.title[0]}<br /><span className="pf-soft">{gallery.title[1]}</span></h2>
+            <p className="pf-tunnel__lead">{home.labIntro}</p>
+            <Link className="pf-inline-link" href="/lab">{home.labLink} ↗</Link>
           </LabTunnel>
         </section>
 
         <section id="contact" className="pf-section pf-contact">
           <Light palette="ember" seed={11} className="pf-light--bottom" />
           <HorizonGlow />
-          <span className="index" data-reveal="">Contact</span>
-          <h2 data-reveal="" style={{ '--d': '.08s' } as React.CSSProperties}>Got something that<br /><span className="pf-soft">needs building?</span></h2>
-          <p data-reveal="" style={{ '--d': '.16s' } as React.CSSProperties}>Open for internships, collaborations and client projects. <Link href="/services" className="pf-inline-link">See what I offer →</Link></p>
+          <span className="index" data-reveal="">{home.contact}</span>
+          <h2 data-reveal="" style={{ '--d': '.08s' } as React.CSSProperties}>{home.contactTitle[0]}<br /><span className="pf-soft">{home.contactTitle[1]}</span></h2>
+          <p data-reveal="" style={{ '--d': '.16s' } as React.CSSProperties}>{home.available} <Link href="/services" className="pf-inline-link">{home.services}</Link></p>
           <div className="pf-contact__actions" data-reveal="" style={{ '--d': '.24s' } as React.CSSProperties}>
-            <Magnetic><ShinyButton href={`mailto:${profile.email}`}>Email me</ShinyButton></Magnetic>
+            <Magnetic><ShinyButton href={`mailto:${profile.email}`}>{home.mail}</ShinyButton></Magnetic>
             <a className="pf-textlink" href={profile.github} target="_blank" rel="noreferrer">GitHub <span>@LePro10</span> ↗</a>
           </div>
           <div className="pf-contact__copy" data-reveal="" style={{ '--d': '.32s' } as React.CSSProperties}>

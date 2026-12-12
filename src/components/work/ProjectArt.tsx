@@ -240,7 +240,7 @@ const ART: Record<ArtKind, React.ReactNode> = {
         <text x="14" y="90" className="pa-mono pa-dim" fontSize="9">uploading region files</text>
       </g>
       {/* Tunnel-Diagramm: Geräte → Relais → Spieler. */}
-      <g transform="translate(250 0)">
+      <g transform="translate(244 20) scale(.9)">
         {[[60, 120, 'Home PC'], [60, 290, 'Laptop']].map(([x, y, t]) => (
           <g key={t}>
             <path d={`M${Number(x) + 46} ${y} C 160 ${y}, 160 205, 214 205`} className="pa-hue-stroke pa-flow" fill="none" strokeWidth="1.6" />

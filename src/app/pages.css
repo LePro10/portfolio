@@ -89,3 +89,26 @@
   .pf-steps li { display: grid; grid-template-columns: 38px 1fr; gap: 4px 18px; }
   .pf-steps span { grid-row: span 2; margin: 0; }
 }
+
+/* Services greifen das Abendlicht der Startseite als ruhiges Panorama auf. */
+.pf-services { padding-top: max(138px, 18svh); }
+.pf-services::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: max(690px, 89svh);
+  background: linear-gradient(90deg, var(--pf-bg) 5%, rgb(9 10 12 / .68) 43%, transparent 75%),
+    linear-gradient(transparent 56%, var(--pf-bg)), url('/ridge.webp') center right / cover;
+}
+.pf-services .pf-page__head { max-width: 60%; }
+.pf-services .pf-page__head p { text-wrap: pretty; max-width: 44ch; }
+.pf-services .pf-page__head .pf-soft { color: var(--pf-sand); }
+.pf-service-links { display: flex; align-items: center; gap: 24px; margin-top: 32px; flex-wrap: wrap; }
+.pf-package .pf-inline-link { display: inline-block; margin-top: 24px; padding-block: 6px; }
+.pf-page__cta p { font-size: 18px; line-height: 1.5; }
+@media (max-width: 920px) {
+  .pf-services .pf-page__head { max-width: 100%; }
+  .pf-services::before {
+    background: linear-gradient(0deg, var(--pf-bg), transparent 18%, var(--pf-bg) 68%), url('/ridge.webp') bottom right / 100% auto no-repeat;
+    height: 100%;
+    max-height: 730px;
+  }
+  .pf-services .pf-packages { margin-top: 230px; }
+}

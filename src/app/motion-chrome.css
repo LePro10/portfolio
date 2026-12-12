@@ -183,3 +183,5 @@
 }
 .pf-skip:focus-visible { translate: 0 0; }
 .pf-signoff { padding-top: 6vh; }
+
+.pf-roll { font-optical-sizing: none; }

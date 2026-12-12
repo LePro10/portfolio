@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { heightAt, insideRing, randomGenerator } from './terrain';
-import { earthVertex, mountainVertex, particleFragment } from './shaders';
+import { earthVertex, mountainVertex, surfaceFragment, particleFragment } from './shaders';
 
 type Land = { features: { geometry: { type: string; coordinates: number[][][] | number[][][][] } }[] };
 type Input = { pointer: THREE.Vector2; velocity: THREE.Vector2; active: number; scroll: number; wind: number };
@@ -38,20 +38,27 @@ function makeGeometry(positions: number[], seeds: number[], lights: number[]) {
 }
 function mountainGeometry(mobile: boolean) {
   const random=randomGenerator(73), positions:number[]=[], seeds:number[]=[], lights:number[]=[];
-  const nx=mobile?235:390, nz=mobile?128:205;
-  for(let i=0;i<nx;i++) for(let j=0;j<nz;j++) {
-    const gx=i/(nx-1)*2-1,gz=j/(nz-1)*2-1;
-    const x=Math.sign(gx)*Math.pow(Math.abs(gx),1.35)*8+(random()-.5)*.032;
-    const z=Math.sign(gz)*Math.pow(Math.abs(gz),1.2)*4+(random()-.5)*.032;
-    const h=heightAt(x,z);
-    const slope=(heightAt(x+.035,z)-h)/.035;
-    const ridge=Math.max(0,Math.min(1,(h-(heightAt(x-.08,z)+heightAt(x+.08,z))/2)*45));
-    const float=random()>.988 ? random()*.55 : 0;
-    positions.push(x,h-1.45+float,z);
+  const nx = mobile ? 218 : 422, nz = mobile ? 140 : 242;
+  const indices: number[] = [];
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+    const gx = i / (nx - 1) * 2 - 1, gz = j / (nz - 1) * 2 - 1;
+    const x = Math.sign(gx) * Math.pow(Math.abs(gx), 1.25) * 9;
+    const z = Math.sign(gz) * Math.pow(Math.abs(gz), 1.2) * 5;
+    const h = heightAt(x, z);
+    positions.push(x, h - 1.45, z);
     seeds.push(random());
-    lights.push((.12+random()*.4+ridge*.34+Math.max(0,-slope)*.11)*(float>0?.35:1));
+    lights.push(random() ** 3);
+    if (i && j) {
+      const k = i * nz + j;
+      indices.push(k - nz - 1, k - nz, k, k - nz - 1, k, k - 1);
+    }
   }
-  return makeGeometry(positions,seeds,lights);
+  // Beide Zeichnungen teilen den gleichen Vertex-Puffer. Nur die Fläche braucht Dreiecke.
+  const points = makeGeometry(positions, seeds, lights);
+  const surface = new THREE.BufferGeometry();
+  for (const [key, attr] of Object.entries(points.attributes)) surface.setAttribute(key, attr);
+  surface.setIndex(indices);
+  return { points, surface };
 }
 function earthGeometry(land: Land, mobile: boolean) {
   const polygons=land.features.flatMap(f=>f.geometry.type==='Polygon'?[f.geometry.coordinates as number[][][]]:f.geometry.coordinates as number[][][][]).map(rings=>({rings,minX:Math.min(...rings[0].map(p=>p[0])),maxX:Math.max(...rings[0].map(p=>p[0])),minY:Math.min(...rings[0].map(p=>p[1])),maxY:Math.max(...rings[0].map(p=>p[1]))}));
@@ -78,14 +85,15 @@ function earthGeometry(land: Land, mobile: boolean) {
 
 export function Scene({onError}:{onError:()=>void}) {
   const {size,gl,camera}=useThree();
-  const mobile=size.width<700;
+  const mobile=size.width<=700;
   // The mobile canvas height is locked in CSS; track its actual dimensions.
   const stableViewport=useRef({width:size.width,height:size.height});
   const mobileRef=useRef(mobile);useEffect(()=>{mobileRef.current=mobile},[mobile]);
   const [land,setLand]=useState<Land|null>(null);
   const mountain=useMemo(()=>mountainGeometry(mobile),[mobile]);
   const earth=useMemo(()=>land?earthGeometry(land,mobile):null,[land,mobile]);
-  const mountainRef=useRef<THREE.Points>(null),earthRef=useRef<THREE.Points>(null);
+  const surfaceRef = useRef<THREE.Mesh>(null);
+  const mountainRef=useRef<THREE.Group>(null),earthRef=useRef<THREE.Points>(null);
   const input=useRef<Input>({pointer:new THREE.Vector2(3,3),velocity:new THREE.Vector2(),active:0,scroll:0,wind:0});
   const reduced=useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const motion=useRef({earthTime:0,scroll:0,touch:false,touchDown:false,lastTouch:0,counted:false});
@@ -98,9 +106,9 @@ export function Scene({onError}:{onError:()=>void}) {
     return {width,height,data,heights:new Float32Array(width*height),texture};
   },[]);
   const trailTarget=useMemo(()=>new THREE.Vector3(),[]);
-  const uniforms=useMemo(()=>({uTime:{value:0},uProgress:{value:0},uWind:{value:0},uDpr:{value:1},uActive:{value:0},uPointer:{value:new THREE.Vector2(3,3)},uVelocity:{value:new THREE.Vector2()},uResolution:{value:new THREE.Vector2()},uReveal:{value:0},uTrail:{value:Array.from({length:8},()=>new THREE.Vector3(3,3,0))},uCloth:{value:cloth.texture}}),[cloth]);
+  const uniforms=useMemo(()=>({uNight:{value:0},uTime:{value:0},uProgress:{value:0},uWind:{value:0},uDpr:{value:1},uActive:{value:0},uPointer:{value:new THREE.Vector2(3,3)},uVelocity:{value:new THREE.Vector2()},uResolution:{value:new THREE.Vector2()},uReveal:{value:0},uTrail:{value:Array.from({length:8},()=>new THREE.Vector3(3,3,0))},uCloth:{value:cloth.texture}}),[cloth]);
   useEffect(()=>{const controller=new AbortController(); fetch('/land.geojson',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('Land data unavailable');return r.json()}).then(setLand).catch(e=>{if(e.name!=='AbortError')onError()});return()=>controller.abort()},[onError]);
-  useEffect(()=>()=>mountain.dispose(),[mountain]);
+  useEffect(() => () => { mountain.points.dispose(); mountain.surface.dispose(); }, [mountain]);
   useEffect(()=>()=>earth?.dispose(),[earth]);
   useEffect(()=>()=>cloth.texture.dispose(),[cloth]);
   useEffect(()=>{
@@ -125,8 +133,9 @@ export function Scene({onError}:{onError:()=>void}) {
     return()=>{window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll);window.removeEventListener('touchstart',touch);window.removeEventListener('touchmove',touch);window.removeEventListener('touchend',leave);window.removeEventListener('touchcancel',leave);window.removeEventListener('pointermove',pointer);window.removeEventListener('pointerdown',pointer);window.removeEventListener('pointerup',up);document.removeEventListener('pointerleave',leave);window.removeEventListener('blur',leave);document.removeEventListener('visibilitychange',visibility);motionPreference.removeEventListener('change',motionChange)};
   },[gl]);
   useFrame((_,rawDt)=>{
-    const dt=Math.min(rawDt,.05),u=uniforms,i=input.current;
+    const dt=Math.min(rawDt,.10),u=uniforms,i=input.current;
     if(document.hidden)return;
+    u.uNight.value = damping(u.uNight.value, document.documentElement.hasAttribute('data-night') ? 1 : 0, 5, dt);
     u.uTime.value+=dt*(reduced.current?.12:1);
     motion.current.scroll=damping(motion.current.scroll,THREE.MathUtils.clamp(i.scroll,0,1),8,dt);
     u.uProgress.value=damping(u.uProgress.value,motion.current.scroll,5,dt);
@@ -139,30 +148,46 @@ export function Scene({onError}:{onError:()=>void}) {
     // height field with 0 / 0 on a cold load.
     const aspect=Math.max(1,size.width)/Math.max(1,size.height);
     const rise=1-Math.exp(-dt*12),fall=1-Math.exp(-dt*(reduced.current?8:1.25));
-    for(let y=0;y<cloth.height;y++)for(let x=0;x<cloth.width;x++){
-      const dx=((x+.5)/cloth.width*2-1-u.uPointer.value.x)*aspect;
-      const dy=(y+.5)/cloth.height*2-1-u.uPointer.value.y;
-      const target=Math.exp(-(dx*dx+dy*dy)*16)*i.active*(reduced.current?.25:1);
-      const index=y*cloth.width+x,current=cloth.heights[index];
-      cloth.heights[index]=current+(target-current)*(target>current?rise:fall);
-      cloth.data[index]=Math.round(cloth.heights[index]*255);
+    if (u.uProgress.value < .9 && (i.active || u.uActive.value > .0001)) {
+      for(let y=0;y<cloth.height;y++)for(let x=0;x<cloth.width;x++){
+        const dx=((x+.5)/cloth.width*2-1-u.uPointer.value.x)*aspect;
+        const dy=(y+.5)/cloth.height*2-1-u.uPointer.value.y;
+        const target=Math.exp(-(dx*dx+dy*dy)*16)*i.active*(reduced.current?.25:1);
+        const index=y*cloth.width+x,current=cloth.heights[index];
+        cloth.heights[index]=current+(target-current)*(target>current?rise:fall);
+        cloth.data[index]=Math.round(cloth.heights[index]*255);
+      }
+      cloth.texture.needsUpdate=true;
     }
-    cloth.texture.needsUpdate=true;
     const trail=u.uTrail.value;
     for(let j=7;j>0;j--)trail[j].lerp(trail[j-1],1-Math.exp(-dt*5));
     trailTarget.set(i.pointer.x,i.pointer.y,Math.max(i.active,motion.current.touch?Math.min(1,Math.abs(u.uWind.value)*.7):0));
     // The active scan point is immediate; only the trailing history is damped.
     trail[0].copy(trailTarget);
-    u.uReveal.value=THREE.MathUtils.smoothstep(u.uProgress.value,.88,1);
-    if(mountainRef.current){mountainRef.current.visible=u.uProgress.value<.99;mountainRef.current.scale.set(mobile?.80:1,mobile?.96:1,1)}
+    u.uReveal.value=THREE.MathUtils.smoothstep(u.uProgress.value,.71,.94);
+    if (surfaceRef.current) surfaceRef.current.visible = u.uProgress.value < .20;
+    if (mountainRef.current) mountainRef.current.visible = u.uProgress.value < .99;
     if(u.uProgress.value>.59)motion.current.earthTime+=dt*(reduced.current?.12:1);
-    if(earthRef.current){earthRef.current.visible=u.uProgress.value>.88;earthRef.current.rotation.y=-.18+motion.current.earthTime*Math.PI*2/100;earthRef.current.rotation.x=.11;const viewWidth=2*Math.tan(THREE.MathUtils.degToRad(24))*13*stableViewport.current.width/stableViewport.current.height;const scale=mobile?viewWidth*.90/5.3:Math.min(1.15,viewWidth*.56/5.3);earthRef.current.scale.setScalar(scale);earthRef.current.position.y=.65-(reduced.current?0:.65)*(1-u.uReveal.value);}
-    document.documentElement.style.setProperty('--progress',String(u.uProgress.value));
+    if (earthRef.current) {
+      const globe = earthRef.current;
+      globe.visible = u.uProgress.value > .71;
+      globe.rotation.y = -.18 + motion.current.earthTime * Math.PI * 2 / 100;
+      globe.rotation.x = .11;
+      const viewWidth = 2 * Math.tan(THREE.MathUtils.degToRad(24)) * 13 * aspect;
+      const compact = mobile && size.height < 730;
+      const scale = mobile ? Math.min(compact ? .47 : .73, viewWidth * .84 / 5.3) : Math.min(1.25, viewWidth * .48 / 5.3);
+      globe.scale.setScalar(scale);
+      globe.position.x = mobile ? 0 : viewWidth * .18;
+      globe.position.y = (compact ? -1.15 : mobile ? -.75 : .65) - (reduced.current ? 0 : .65) * (1 - u.uReveal.value);
+    }
+    const progress = u.uProgress.value.toFixed(4);
+    if (document.documentElement.style.getPropertyValue('--progress') === progress) return;
+    document.documentElement.style.setProperty('--progress',progress);
+    document.documentElement.style.setProperty('--hero-visibility', u.uProgress.value > .26 ? 'hidden' : 'visible');
     document.documentElement.style.setProperty('--mountain-label',String(1-THREE.MathUtils.smoothstep(u.uProgress.value,.08,.30)));
     const titleShift=THREE.MathUtils.smoothstep(u.uProgress.value,.04,.86);
-    document.documentElement.style.setProperty('--mountain-shift',String(titleShift));
     document.documentElement.style.setProperty('--mountain-title-shift',`${-titleShift*stableViewport.current.height*.18}px`);
-    const earthLabel=THREE.MathUtils.smoothstep(u.uProgress.value,.90,.99);
+    const earthLabel=THREE.MathUtils.smoothstep(u.uProgress.value,.75,.91);
     document.documentElement.style.setProperty('--earth-label',String(earthLabel));
     // Kommt die Erde an, zählen die Zahlen daneben hoch; erst nach dem Wegscrollen wieder.
     if(earthLabel>.12&&!motion.current.counted){motion.current.counted=true;if(!reduced.current&&document.documentElement.classList.contains('pf-motion'))countUp();}
@@ -170,7 +195,13 @@ export function Scene({onError}:{onError:()=>void}) {
   });
   // Fast Refresh replaces memoized uniforms; remount materials to clear Three's uniform cache.
   return <>
-    <points ref={mountainRef} geometry={mountain} frustumCulled={false}><shaderMaterial key={cloth.texture.uuid} uniforms={uniforms} vertexShader={mountainVertex} fragmentShader={particleFragment} transparent depthWrite={false} blending={THREE.AdditiveBlending}/></points>
+    <group ref={mountainRef}>
+      <mesh ref={surfaceRef} geometry={mountain.surface} frustumCulled={false} renderOrder={-1}>
+        <shaderMaterial uniforms={uniforms} vertexShader={mountainVertex} fragmentShader={surfaceFragment}
+          defines={{ SURFACE: 1 }} transparent depthWrite side={THREE.DoubleSide} forceSinglePass />
+      </mesh>
+      <points geometry={mountain.points} frustumCulled={false}><shaderMaterial key={cloth.texture.uuid} uniforms={uniforms} vertexShader={mountainVertex} fragmentShader={particleFragment} transparent depthWrite={false} blending={THREE.AdditiveBlending}/></points>
+    </group>
     {earth&&<points ref={earthRef} geometry={earth} frustumCulled={false}><shaderMaterial key={cloth.texture.uuid} uniforms={uniforms} vertexShader={earthVertex} fragmentShader={particleFragment} transparent depthWrite={false} blending={THREE.AdditiveBlending}/></points>}
   </>;
 }

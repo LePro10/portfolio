@@ -1,28 +1,29 @@
-import type { Metadata } from 'next';
+import Link from 'next/link';
+import { pageMetadata } from '@/content/metadata';
 import { RainbowButton } from '@/components/buttons/RainbowButton';
 import { ShinyButton } from '@/components/buttons/ShinyButton';
 import { Spotlight } from '@/components/chrome/Spotlight';
 import { Light } from '@/components/light/Light';
 import type { Palette } from '@/components/light/palettes';
 import { profile } from '@/content/profile';
-import { faq, packages, process } from '@/content/services';
+import { faq, packages, process, services } from '@/content/services';
 
-export const metadata: Metadata = {
-  title: 'Services',
-  description: 'Website, web app or AI integration: three packages, one clear process and a fixed-price offer after the first call.',
-};
+export const metadata = pageMetadata('/services');
 
 /** Jedes Paket hat sein eigenes Licht: kühl für Websites, Luna für Apps, Glut für KI. */
 const PACKAGE_LIGHT: Palette[] = ['ice', 'luna', 'ember'];
 
 export default function ServicesPage() {
   return (
-    <main id="main" className="pf-page" style={{ '--hue': 'var(--pf-t-sand)' } as React.CSSProperties}>
-      <Light palette="sand" seed={4} className="pf-light--top" />
+    <main id="main" className="pf-page pf-services" style={{ '--hue': 'var(--pf-t-sand)' } as React.CSSProperties}>
       <header className="pf-page__head" data-reveal="">
         <span className="index">Services · {packages.length} packages</span>
-        <h1>Three packages.<br /><span className="pf-soft">One standard.</span></h1>
-        <p>Concept, design, code and hosting from one person. You get a fixed-price offer before anything starts.</p>
+        <h1>{services.title[0]}<br /><span className="pf-soft">{services.title[1]}</span></h1>
+        <p>{services.lead}</p>
+        <div className="pf-service-links">
+          <ShinyButton href={`mailto:${profile.email}${services.email(services.request)}`}>{services.intro}</ShinyButton>
+          <Link className="pf-inline-link" href="/#work">{services.examples} ↗</Link>
+        </div>
       </header>
 
       <section className="pf-page__block pf-packages" aria-label="Packages">
@@ -35,6 +36,7 @@ export default function ServicesPage() {
               <h2>{p.title}</h2>
               <p>{p.audience}</p>
               <p className="pf-package__tags">{p.tags}</p>
+              <a className="pf-inline-link" href={`mailto:${profile.email}${services.email(p.title)}`}>{p.action} ↗</a>
             </div>
             <ul>{p.scope.map((s, j) => <li key={s} style={{ '--j': j } as React.CSSProperties}>{s}</li>)}</ul>
           </article>
@@ -66,9 +68,10 @@ export default function ServicesPage() {
       </section>
 
       <section className="pf-page__block pf-page__cta" data-reveal="">
-        <h2 className="pf-page__h2">Does one of these fit?</h2>
+        <h2 className="pf-page__h2">{services.last}</h2>
+        <p>{services.next}</p>
         <div className="pf-contact__actions">
-          <ShinyButton href={`mailto:${profile.email}?subject=${encodeURIComponent('Project request')}`}>Email me</ShinyButton>
+          <ShinyButton href={`mailto:${profile.email}?subject=${encodeURIComponent(services.request)}`}>Email me</ShinyButton>
           <RainbowButton href="/#work">See my work</RainbowButton>
         </div>
       </section>

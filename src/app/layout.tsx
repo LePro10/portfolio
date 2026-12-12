@@ -21,8 +21,6 @@ const button = Inter({ subsets: ['latin'], weight: ['500', '600'], variable: '--
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${profile.name} — AI, tools and interfaces`, template: `%s · ${profile.name}` },
-  description: 'I build AI tools, agents and the interfaces around them. Portfolio, services and a public AI Lab where models build real websites from the same prompts.',
-  openGraph: { type: 'website', siteName: profile.name, url: site.url },
 };
 
 export const viewport: Viewport = { themeColor: '#090a0c', colorScheme: 'dark', viewportFit: 'cover' };

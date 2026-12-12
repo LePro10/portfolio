@@ -1,51 +1,94 @@
-/* motion-hero — Bewegung und Orientierung im Hero (Berg → Wind → Erde). Lädt nach
-   globals.css und pages.css und darf deren Hero-Regeln überschreiben. Alles, was
-   etwas versteckt oder animiert, hängt an .pf-motion; ohne steht alles einfach da. */
-
-/* ─── Name: Wörter sind Masken, Buchstaben steigen daraus auf ──────────── */
-.hero-word { display: inline-block; white-space: nowrap; }
-.hero-word:not(:last-child) { margin-right: .24em; }
+/* Alpenpanorama. Text und Standbild sind auch vor dem ersten WebGL-Bild da. */
+.scene-track { position: relative; height: calc(var(--scene-height, 100svh) * 3); }
+.scene-anchor { position: absolute; top: calc(100% / 3); scroll-margin: 0; }
+.pf-sky, .canvas-wrap {
+  position: fixed; inset: 0; height: var(--scene-height, 100svh); pointer-events: none; overflow: hidden;
+}
+.pf-sky {
+  --light: var(--pf-t-ember);
+  --sun-x: 76%;
+  --sun-y: 37%;
+  background: radial-gradient(70% 59% at 72% 52%, rgb(var(--pf-t-lilac) / .27), transparent),
+    radial-gradient(ellipse at 70% 55%, rgb(var(--pf-t-azure) / .21), transparent 72%), var(--pf-bg);
+}
+.pf-sky::before, .pf-sky::after { content: ''; position: absolute; inset: 0; }
+.pf-sky::before {
+  background: radial-gradient(ellipse 56% 42% at 75% 48%, var(--pf-sand), rgb(var(--pf-t-ember) / .78) 30%, rgb(var(--pf-t-ember) / .27) 61%, transparent 95%);
+  opacity: calc(1 - var(--progress) * 2); transition: opacity .8s;
+}
+.pf-sky::after {
+  background: linear-gradient(90deg, var(--pf-bg), transparent 60%),
+    linear-gradient(0deg, var(--pf-bg) 5%, transparent 45%);
+}
+.pf-sun {
+  position: absolute; left: var(--sun-x); top: var(--sun-y); width: min(21vw, 32svh); aspect-ratio: 1;
+  translate: -50% calc(-50% + var(--progress) * 36vh);
+  background: linear-gradient(170deg, var(--pf-bright), var(--pf-sand) 44%, rgb(var(--light) / .65));
+  box-shadow: 0 0 60px rgb(var(--pf-t-sand) / .44), 0 0 150px rgb(var(--light) / .42);
+  border-radius: 50%; opacity: calc(1 - var(--progress) * 3); transition: scale .9s var(--pf-ease-out), box-shadow .8s;
+}
+.pf-sun::before, .pf-sun::after {
+  position: absolute; content: ''; inset: -23%; border: 1px solid rgb(var(--pf-t-sand) / .22); border-radius: 50%;
+}
+.pf-sun::after { inset: -56%; opacity: .52; }
+[data-night] .pf-sky { --light: var(--pf-t-ice); }
+[data-night] .pf-sky::before { opacity: 0; }
+[data-night] .pf-sun {
+  scale: .58; background: linear-gradient(var(--pf-bright), var(--pf-accent)); box-shadow: 0 0 110px rgb(var(--light) / .65);
+}
+.canvas-wrap { z-index: 1; }
+.canvas-wrap::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--pf-bg) 2%, rgb(9 10 12 / .75) 24%, transparent 54%),
+    linear-gradient(transparent 65%, var(--pf-bg) 96%);
+}
+.study { position: fixed; z-index: 3; left: var(--pf-inset); top: 48%; translate: 0 var(--study-y, -50%); }
+.study .index { margin-bottom: clamp(16px, 3svh, 32px); color: var(--pf-fg); }
+.study .index::before { background: rgb(var(--pf-t-ember)); width: 32px; }
+[data-night] .study .index::before, .earth-title .index::before { background: var(--pf-accent); }
+.hero-foot, .mountain-title { visibility: var(--hero-visibility, visible); }
+.mountain-title { transform: translateY(var(--mountain-title-shift, 0px)); opacity: var(--mountain-label); }
+.hero-name { font-size: min(9.5vw, 15svh, 184px); line-height: .92; font-weight: 500; color: var(--pf-bright); letter-spacing: -.054em; margin-left: -.055em; }
+.hero-word { display: block; white-space: nowrap; width: fit-content; }
 .hero-char { display: inline-block; }
-.pf-motion .hero-word { overflow: clip; padding-block: .08em .14em; margin-block: -.08em -.14em; }
+.hero-word:last-child::after { content: ''; display: inline-block; width: .105em; height: .105em; background: rgb(var(--pf-t-ember)); border-radius: 50%; margin-left: .095em; }
+[data-night] .hero-word:last-child::after { background: var(--pf-accent); }
+.hero-sub { margin: clamp(16px, 3.5svh, 36px) 0 0; max-width: min(34vw, 35ch); font-size: clamp(17px, 1.46vw, 23px); line-height: 1.5; letter-spacing: -.018em; text-wrap: balance; }
+.hero-actions { margin-top: clamp(20px, 4svh, 44px); display: flex; gap: 32px; align-items: center; }
+.hero-actions a { display: inline-flex; align-items: center; gap: 10px; font-weight: 550; font-size: 15px; text-decoration: none; color: var(--pf-bright); min-height: 48px; }
+.hero-actions a:first-child { padding: 0 22px; border-radius: 32px; background: var(--pf-bright); color: var(--pf-bg); gap: 16px; }
+.hero-actions svg, .hero-light svg { width: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; transition: translate .3s; }
+.hero-actions a:hover svg { translate: 2px -2px; }
+.hero-actions a:first-child:hover svg { translate: 0 3px; }
+.earth-title { opacity: var(--earth-label); max-width: min(39vw, 520px); pointer-events: none; }
+.earth-title h2 { font-size: clamp(36px, 4.5vw, 74px); line-height: 1; color: var(--pf-bright); letter-spacing: -.03em; text-wrap: balance; }
+.study .about-copy { font-size: clamp(16px, 1.26vw, 20px); line-height: 1.6; max-width: 40ch; margin: 22px 0 0; }
+.about-stats { margin: 36px 0 0; display: flex; gap: clamp(22px, 3vw, 54px); }
+.about-stats dt { font: 11px var(--font-mono), monospace; letter-spacing: .09em; text-transform: uppercase; color: var(--pf-fg); }
+.about-stats dd { margin: 6px 0 0; font-size: clamp(28px, 2.8vw, 44px); line-height: 1; letter-spacing: -.04em; color: var(--pf-bright); }
+.hero-foot {
+  position: fixed; z-index: 3; inset: auto var(--pf-gutter) 4svh; display: flex; justify-content: space-between; align-items: center;
+  font: 11px var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase;
+}
+.hero-place, .hero-scroll, .hero-light { display: flex; align-items: center; gap: 12px; }
+.hero-place i { width: 15px; height: 15px; background: linear-gradient(currentColor,currentColor) center / 100% 3px no-repeat, linear-gradient(currentColor,currentColor) center / 3px 100% no-repeat; }
+.hero-place .pf-clock { font: inherit; letter-spacing: .04em; color: var(--pf-dim); }
+.hero-scroll { position: absolute; left: 50%; translate: -50% 0; text-decoration: none; }
+.hero-light { background: none; border: 0; padding: 6px 0; cursor: pointer; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+.hero-light svg { width: 20px; color: var(--pf-sand); }
+.hero-light span { border-radius: 20px; width: 38px; padding: 4px; border: 1px solid var(--pf-faint); }
+.hero-light span::before { content: ''; display: block; background: var(--pf-sand); width: 12px; height: 12px; border-radius: 50%; transition: translate .4s var(--pf-ease-out); }
+.hero-light[aria-pressed=true] span::before { translate: 16px; background: var(--pf-accent); }
+.hero-light[aria-pressed=true] svg { color: var(--pf-accent); }
+.pf-motion .hero-word { overflow: clip; padding-right: .08em; padding-block: .08em .14em; margin-block: -.08em -.14em; }
+.pf-motion .hero-word:last-child::after { animation: hero-fade-only .6s .9s both; }
 .pf-motion .hero-char { animation: hero-rise 1.15s var(--pf-ease-out) both; animation-delay: calc(.2s + var(--i, 0) * 42ms); }
 .pf-motion .mountain-title .index { animation: hero-fade 1s var(--pf-ease-out) .05s both; }
 .pf-motion .hero-sub { animation: hero-fade 1.1s var(--pf-ease-out) .85s both; }
-.pf-motion .footer,
-.pf-motion .hero-phases { animation: hero-fade-only 1.4s var(--pf-ease-out) 1.25s both; }
+.pf-motion .hero-actions, .pf-motion .hero-foot { animation: hero-fade-only .9s var(--pf-ease-out) .8s both; }
 @keyframes hero-rise { from { translate: 0 112%; } }
 @keyframes hero-fade { from { opacity: 0; translate: 0 12px; } }
 @keyframes hero-fade-only { from { opacity: 0; } }
-
-/* ─── Orientierung: drei Stationen statt der alten Fortschrittslinie ────── */
-.progress-track { display: none; }
-.hero-phases {
-  /* Licht wandert von Abendsand (Berg) über Eis (Wind) zu Lila (Nacht). */
-  --p: var(--progress, 0);
-  --dot: color-mix(in oklab, color-mix(in oklab, rgb(var(--pf-t-sand)), rgb(var(--pf-t-ice)) calc(min(var(--p) * 2, 1) * 100%)), rgb(var(--pf-t-lilac)) calc(max(var(--p) * 2 - 1, 0) * 100%));
-  position: fixed; z-index: 3; right: 22px; top: 40%; translate: 0 -50%;
-  width: 96px; height: 132px; pointer-events: none;
-  font: 10px/1 var(--font-mono), monospace; letter-spacing: .14em; text-transform: uppercase;
-}
-.hero-phases__rail { position: absolute; right: 0; top: 0; bottom: 0; width: 1px; background: rgb(255 255 255 / .1); }
-.hero-phases__rail::before {
-  content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--p) * 100%);
-  background: linear-gradient(transparent, color-mix(in oklab, var(--dot) 70%, transparent));
-}
-.hero-phases__rail i {
-  position: absolute; left: 50%; top: calc(var(--p) * 100%);
-  width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
-  background: var(--dot); box-shadow: 0 0 10px 2px color-mix(in oklab, var(--dot) 55%, transparent);
-}
-.hero-phases__stop {
-  /* --k: wie nah der Lichtpunkt an dieser Station ist (0..1). */
-  --k: clamp(0, 1 - max(var(--p) - var(--at), var(--at) - var(--p)) * 3.2, 1);
-  position: absolute; right: 16px; top: calc(var(--at) * 100%); translate: 0 -50%;
-  white-space: nowrap; color: color-mix(in oklab, var(--pf-bright) calc(var(--k) * 100%), var(--pf-faint));
-}
-.hero-phases__stop::after {
-  content: ''; position: absolute; right: -17px; top: 50%; width: 3px; height: 3px; margin-top: -1.5px;
-  border-radius: 50%; background: color-mix(in oklab, var(--pf-fg) calc(30% + var(--k) * 70%), transparent);
-}
 
 /* ─── Scroll-Hinweis: ein Lichttropfen läuft eine kurze Linie hinab ─────── */
 .hero-drop {
@@ -80,13 +123,62 @@
 .pf-motion .hero-stars::after { animation: hero-twinkle 5.6s ease-in-out -2.8s infinite alternate; }
 @keyframes hero-twinkle { from { opacity: .25; } to { opacity: 1; } }
 
+
 @media (max-width: 700px) {
-  /* Mobil nur Schiene und Punkt, ohne Beschriftung; Abstand zum Rahmen wie zuvor. */
-  .hero-phases { right: 14px; top: 52%; width: 6px; height: 96px; }
-  .hero-phases__stop { font-size: 0; right: 0; }
-  .hero-phases__stop::after { right: -1px; }
-  .hero-drop { height: 22px; }
+  .pf-sky { --sun-x: 72%; --sun-y: 60%; }
+  .pf-sky::before { background: radial-gradient(ellipse 94% 32% at 72% 64%, var(--pf-sand), rgb(var(--pf-t-ember) / .75) 36%, transparent); }
+  .pf-sky::after, .canvas-wrap::after { background: linear-gradient(transparent 70%, var(--pf-bg) 94%); }
+  .pf-sun { width: min(41vw, 21svh); }
+  .study { top: max(84px, 13svh); translate: none; right: var(--pf-inset); max-width: none; }
+  .study .index { margin-bottom: 16px; }
+  .hero-name { font-size: min(20vw, 9svh); }
+  .hero-sub { font-size: 16px; margin-top: 16px; max-width: 32ch; }
+  .hero-actions { margin-top: 18px; gap: 12px; }
+  .hero-actions a { min-height: 43px; font-size: 14px; }
+  .hero-foot { inset-inline: var(--pf-inset); font-size: 10px; }
+  .hero-scroll { display: none; }
+  .study .about-copy { margin-top: 14px; line-height: 1.42; }
+  .about-stats { position: fixed; bottom: 13svh; gap: 24px; }
+  .about-stats dt { font-size: 10px; }
+}
+@media (max-height: 680px) {
+  .study .index { margin-bottom: 12px; }
+  .hero-sub { font-size: 15px; margin-top: 12px; }
+  .hero-actions { margin-top: 14px; }
+  .about-stats { margin-top: 14px; }
+}
+@media (max-width: 700px) and (max-height: 730px) {
+  .study { top: 78px; }
+  .earth-title h2 { font-size: 30px; }
+  .study .about-copy { font-size: 15px; line-height: 1.35; }
+  .hero-actions a:first-child { padding-inline: 16px; }
+  .hero-light { gap: 7px; }
+  .pf-sky { --sun-y: 64%; }
+}
+@media (max-height: 540px) {
+  .hero-foot, .study .index { display: none; }
+  .study { top: 23svh; translate: none; }
+  .hero-name { font-size: min(10vw, 13svh); }
+  .study .about-copy { font-size: 14px; line-height: 1.35; }
+  .earth-title h2 { font-size: 28px; }
+}
+/* Ruhige Variante ohne WebGL. Gleiche Sprungmarken, kein fixierter Text. */
+html:not(.pf-motion), html:has([data-still]) {
+  .mountain-title { visibility: visible; }
+  .scene-track { height: auto; }
+  .pf-sky, .canvas-wrap { position: absolute; }
+  .hero-foot, .canvas-wrap canvas { display: none; }
+  #work::before { display: none; }
+  .study { position: relative; inset: auto; min-height: 100svh; padding: 100px var(--pf-inset) 64px; --study-y: 0%; transform: none; opacity: 1; max-width: none; display: flex; flex-direction: column; justify-content: center; }
+  .scene-anchor { top: auto; position: relative; display: block; }
+  .earth-title { min-height: auto; background: var(--pf-bg); pointer-events: auto; }
+  .about-stats { position: static; }
+  @media (max-width: 700px) { .mountain-title { justify-content: start; } }
 }
 
-/* Auf dem Handy liegt die Anzeige über der Erde und liest sich als Streupunkte: ausblenden. */
-@media (max-width: 700px) { .hero-phases { display: none; } }
+/* Exporte aus der Szene überbrücken die Ladezeit und bleiben ohne WebGL stehen. */
+.canvas-wrap:not([data-live])::after { background: center / 100% 100% no-repeat url('/ridge.webp'); }
+@media (max-width: 700px) {
+  .canvas-wrap:not([data-live])::after { background-image: url('/ridge-mobile.webp'); }
+  .hero-actions a + a { padding-inline: 12px; border-radius: 32px; background: rgb(9 10 12 / .54); }
+}

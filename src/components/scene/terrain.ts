@@ -14,7 +14,9 @@ export function heightAt(x: number, z: number) {
   let detail = 0, amplitude = .55, frequency = .9;
   for (let i=0;i<5;i++) { detail += (1-Math.abs(noise(x*frequency+12,z*frequency+8)*2-1))*amplitude; amplitude *= .48; frequency *= 2.1; }
   const gullies = Math.abs(Math.sin(Math.atan2(z+.5,x+.6)*7 + noise(x*1.5,z*1.5)*2));
-  return Math.max(0, mass*.85 + envelope*(detail*.85 - gullies*.34) + .07*Math.sin(x*1.3+z*2));
+  // Zum Gipfel hin laufen die Rinnen zusammen, ohne dort eine Spitze zu bilden.
+  const channels = Math.min(1, Math.hypot(x + .6, z + .5) * 2);
+  return Math.max(0, mass*.81 + envelope*(detail*.96 - gullies*.34*channels) + .07*Math.sin(x*1.3+z*2));
 }
 export function insideRing(x: number, y: number, ring: number[][]) {
   let inside = false;

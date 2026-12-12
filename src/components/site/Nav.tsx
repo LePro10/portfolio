@@ -86,9 +86,24 @@ export function Nav() {
   useEffect(() => {
     document.documentElement.classList.toggle('pf-locked', open);
     if (!open) return;
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const toggle = document.querySelector<HTMLButtonElement>('.pf-toggle');
+    const covered = document.querySelectorAll<HTMLElement>('main, .pf-site-footer, .hero-foot');
+    covered.forEach((el) => { el.inert = true; });
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        toggle?.focus();
+      }
+    };
+    const resize = () => { if (innerWidth > 900) setOpen(false); };
+    window.addEventListener('resize', resize);
     window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    return () => {
+      covered.forEach((el) => { el.inert = false; });
+      window.removeEventListener('keydown', key);
+      window.removeEventListener('resize', resize);
+      document.documentElement.classList.remove('pf-locked');
+    };
   }, [open]);
 
   const close = () => setOpen(false);
@@ -96,7 +111,7 @@ export function Nav() {
   return (
     <>
       <header className={`pf-header ${open ? 'is-open' : ''} ${scrolled ? 'is-scrolled' : ''}`}>
-        <Link href="/" className="identity" onClick={close}><i aria-hidden="true" />{profile.name}</Link>
+        <Link href="/" className="identity" onClick={close}><svg viewBox="0 0 52 34" fill="currentColor" aria-hidden="true"><path d="M0 34 20 0l5 9-14 25zm17 0L34 5l18 29H41l-7-12-7 12z" /></svg>{profile.name}</Link>
         <nav className="pf-header__links" aria-label="Main" ref={pillRef}>
           {/* Die Markierung gleitet zum aktiven Link, statt zu springen (useGlide). */}
           <span className="pf-glide" ref={glideRef} aria-hidden="true" />

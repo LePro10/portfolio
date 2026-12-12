@@ -103,6 +103,7 @@ export function LabTunnel({ runs, prompt, children, end }: {
     });
     // Prompt steht zuerst still und lesbar, dann wächst er der Kamera entgegen und verblasst.
     intro.current?.style.setProperty('--o', String(Math.max(0, Math.min(1, 1 - (p - 0.05) / 0.09))));
+    intro.current?.style.setProperty('visibility', p > .14 ? 'hidden' : 'visible');
     intro.current?.style.setProperty('--zoom', String(1 + Math.max(0, p - 0.05) * 5));
     const out = Math.max(0, Math.min(1, (p - 0.86) / 0.1));
     outro.current?.style.setProperty('--o', String(out));
@@ -133,7 +134,7 @@ export function LabTunnel({ runs, prompt, children, end }: {
                 tabIndex={-1}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- statischer Export, Bilder sind schon klein */}
-                <img src={r.shot} alt="" width={640} height={400} decoding="async" draggable={false} />
+                <img src={r.shot} alt="" width={640} height={400} decoding="async" loading="lazy" draggable={false} />
                 <span>{r.model}</span>
               </a>
             ))}
